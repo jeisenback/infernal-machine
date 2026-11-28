@@ -526,6 +526,7 @@ class ManaPayer:
                 source.activated_turn["counter mana"] = self.game.turn
                 continue
             self.game.tap(source)
+            self.game.trigger("tapped_for_mana", source, seat)  # Forbidden Orchard
             if has_next_x_rider(source.card):  # Brass Infiniscope
                 seat.x_rider_count = (seat.x_rider_count if seat.x_rider_turn == self.game.turn else 0) + 1
                 seat.x_rider_turn = self.game.turn
