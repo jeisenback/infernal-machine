@@ -4046,6 +4046,8 @@ def _copy_from_graveyard(kind: str, mana_value: str | None, whose: str) -> str:
 def _singular(word: str) -> str:
     if word.endswith("ves") and word.lower().removesuffix("ves") in ("el", "wol", "dwar", "werewol"):  # Elves, Wolves, Dwarves, Werewolves
         return word.removesuffix("ves") + "f"
+    if word.lower() == "heroes":  # Hawkeye, Trick Shot: "the number of Heroes you control"
+        return word[:-2]
     return word if word.endswith("ss") or word.lower() == "plains" else word.removesuffix("s")
 
 

@@ -26,6 +26,7 @@ from .outcomes import (
     Firebend,
     FlipUntilLose,
     SubjectDamagesEachOpponent,
+    Damage,
     DamageFromSubject,
     DrawOrCountersByPower,
     ReturnDeadToBattlefield,
@@ -718,6 +719,9 @@ def _event_body(rest: str, subject_ok: bool, player_ok: bool) -> tuple[list | No
     if about_subject and len(effects) == 1 and isinstance(effects[0], (Modal, MayDiscardThen)):
         about_subject = False  # Breeches: "• Exile the top card of your library. You may play it this turn.": the mode's own "it"
         # (Inti: "When you do, put a +1/+1 counter on target attacking creature. It gains trample ...": the creature given counters)
+    if about_subject and subject_ok and _SUBJECT_DEALS.match(rest) and not any(  # Dragon Tempest: "it deals X damage to any target": the
+            isinstance(e, DefineX) and e.amount.kind == "source_power" for e in effects):  # creature that set it off is the source (not
+        effects = [DamageFromSubject(e.amount, e.target) if isinstance(e, Damage) else e for e in effects]  # with "its power", the source's)
     if about_subject and not subject_ok and not copies_spell:
         return None, False, False, None
     if copies_spell and not subject_ok:
@@ -739,6 +743,9 @@ def _event_body(rest: str, subject_ok: bool, player_ok: bool) -> tuple[list | No
             return None, False, False, None
         effects = [OnSubject(e) if binding(e) == SOURCE else e for e in effects]
     return effects, optional, once, condition
+
+
+_SUBJECT_DEALS = re.compile(r"(?:it|that creature) deals ", re.I)
 
 
 _UNIQUE_NAME_IF = re.compile(r"^if it doesn't have the same name as another creature you control or a creature card in your graveyard, ",
