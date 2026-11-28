@@ -1448,6 +1448,8 @@ def _amount(text: str) -> Amount | None:
     for pattern, build in _AMOUNTS:
         if m := pattern.fullmatch(text):
             return build(m)
+    if (m := re.fullmatch(r"(.+) plus (one|two|three|\d+)", text)) and (base := _amount(m[1])) is not None and not base.plus:
+        return dataclasses.replace(base, plus=_number(m[2]))  # Sea Gate Restoration: "the number of cards in your hand plus one"
     return None
 
 

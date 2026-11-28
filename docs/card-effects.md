@@ -1697,6 +1697,8 @@ The `effects` package reads an instant's or sorcery's rules text one sentence at
     creature is the source, CR 120.3; a card's own "When this creature enters, it deals ..." is still the card's): Dragon
     Tempest, Scourge of Valkas ("where X is the number of Dragons you control") and Extra Arms ("Whenever enchanted creature attacks")
     (`tests/test_subject_deals_damage.py`).
+  - An amount "plus N" ("Draw cards equal to the number of cards in your hand plus one.", Sea Gate Restoration): `_amount` reads the
+    amount before it and adds N (`tests/test_amount_plus.py`).
   - A player with hexproof or shroud (`tests/test_player_hexproof.py`, CR 702.11c, 702.18c): "You have hexproof." and "You have
     shroud." are rules statics (`you_hexproof`, `you_shroud`) that `Game._player_untargetable` reads beside protection and Veil of
     Summer's hexproof from colors, so the player isn't offered as a target of an opponent's spell or ability (with shroud, of anyone's):
