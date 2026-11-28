@@ -1385,6 +1385,13 @@ _ATTACHED_MUTATION = re.compile(r"Enchanted creature is an Insect artifact creat
                                 r"indestructible, and it loses all other abilities, card types, and creature types\.")
 
 
+# Kenrith's Transformation, Frogify, Reprobation: like Darksteel Mutation, only the lost abilities and the base size are applied (its
+# color and creature type are not replaced).
+_COLOR_WORD = r"(?:white|blue|black|red|green|colorless)"
+_ATTACHED_BECOMES_SMALL = re.compile(rf"Enchanted creature loses all abilities and is an? (?:{_COLOR_WORD}(?: and {_COLOR_WORD})? )?"
+                                     r"[A-Z][a-z]+(?: creature)? with base power and toughness (\d+)/(\d+)\.")
+
+
 # Swift Reconfiguration: the host's card is swapped for a Vehicle artifact with crew N while the Aura is attached (Game._vehicles).
 _ATTACHED_VEHICLE = re.compile(r"Enchanted permanent is a Vehicle artifact with crew (\d+) and it loses all other card types\.")
 
@@ -1604,6 +1611,8 @@ def attached_abilities(card: Card) -> tuple[AttachedBuff, ...]:
             buffs.append(AttachedBuff(Modifier(), line))
         elif _ATTACHED_MUTATION.fullmatch(line):
             buffs.append(AttachedBuff(Modifier(keywords=frozenset({"indestructible", LOSES_ALL}), set_pt=(0, 1)), line))
+        elif m := _ATTACHED_BECOMES_SMALL.fullmatch(line):
+            buffs.append(AttachedBuff(Modifier(keywords=frozenset({LOSES_ALL}), set_pt=(int(m[1]), int(m[2]))), line))
         elif _ATTACHED_LOSES.fullmatch(line):  # Infinite Coursework
             keywords = {LOSES_ALL} if "loses all abilities" in line else set()
             buffs.append(AttachedBuff(Modifier(keywords=frozenset(keywords | ({NO_UNTAP} if "untap" in line else set()))), line))
