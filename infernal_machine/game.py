@@ -6165,12 +6165,15 @@ class Game:
                     self.transform(permanent, by_day_night=True)
 
     def flicker(self, target: Permanent, controller: Seat, when: str, to: str, under_owner: bool, transformed: bool = False,
-                counters: int = 0, tapped: bool = False) -> None:
+                counters: int = 0, tapped: bool = False, counter_if: str = "") -> None:
         """Exile `target`, then return it to the battlefield (or its owner's hand) right away (`when` is "now") or as the
         next end step begins ("end_step"). A token is gone for good; it comes back under `controller`'s control if
-        the card says "under your control", otherwise under its owner's, with `counters` +1/+1 counters (Daydream)."""
+        the card says "under your control", otherwise under its owner's, with `counters` +1/+1 counters (Daydream), and one more if
+        the card is of the creature type `counter_if` (Essence Flux: "If it's a Spirit, ...": the card that returns, CR 400.7)."""
         owner = self.owner_of(target)
         card, before = target.transformed_from or target.real_card or target.card, len(owner.exile)  # a clone's own card is what goes
+        if counter_if and counter_if.lower() in card.type_line.partition("\u2014")[2].lower().split():
+            counters += 1
         self.exile(target)
         if _is_token(card) or len(owner.exile) <= before:  # a token ceases to exist; a commander went to the command zone
             return

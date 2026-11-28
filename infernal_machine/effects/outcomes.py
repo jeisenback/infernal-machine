@@ -641,6 +641,7 @@ from .families.spells_and_misc import (  # noqa: F401
     _ItHas,
     _MayRemoveCounter,
     _ArtifactCreatureGetsCounter,
+    _SubtypeGetsCounter,
     _BecomesIfNotCreature,
     NextSpellUncounterable,
     _ThatAlsoGains,
@@ -2234,6 +2235,7 @@ _TEMPLATES: list[tuple[re.Pattern, Callable[[re.Match], Any]]] = [
                 r"attached to that creature this way, that creature deals damage equal to its power to up to one target creature\.", re.I),
      lambda m: [ChooseEquipmentToAttach(), AttachChosenEquipment()]),  # Thorin, Mountain-king
     (re.compile(r"if it's an artifact creature, put a \+1/\+1 counter on it\.", re.I), lambda m: _ArtifactCreatureGetsCounter()),  # Tezzeret
+    (re.compile(r"[Ii]f it's an? ([A-Z][a-z]+), put a \+1/\+1 counter on it\."), lambda m: _SubtypeGetsCounter(m[1])),  # Essence Flux
     (re.compile(r"if it's not a creature, it becomes an? (\d+)/(\d+) ([A-Z][a-z]+) artifact creature\.", re.I),
      lambda m: _BecomesIfNotCreature(int(m[1]), int(m[2]), m[3])),  # Tezzeret, Cruel Captain's emblem
     (re.compile(r"until your next turn, up to one target noncreature artifact becomes an artifact creature with power and toughness each "
@@ -4331,6 +4333,8 @@ _CONDITIONAL = Follows(
            fits=lambda previous, marker: previous.instead_if is None and previous.counter == marker.counter),
     Follow(_InsteadUntapAll, UntapACreature, set_fields(all_if=lambda m: m.condition)),
     Follow(_ArtifactCreatureGetsCounter, Untap, set_fields(counter_if_artifact_creature=lambda m: True)),  # Tezzeret, Cruel Captain
+    Follow(_SubtypeGetsCounter, Flicker, set_fields(counter_if=lambda m: m.subtype),
+           fits=lambda previous, marker: previous.when == "now" and previous.to == "battlefield"),  # Essence Flux: "If it's a Spirit, ..."
     Follow(_GainsIfXAtLeast, PutCounters, set_fields(grant=lambda m: m.keywords, grant_at_least=lambda m: m.least)),  # Obsessive Pursuit
     Follow(_BecomesIfNotCreature, PutCounters, set_fields(becomes=lambda m: (m.power, m.toughness, m.subtype))),  # ... and his emblem
     Follow(_TheyGain, PutCountersOnEach, set_fields(grant=lambda m: m.keywords, grant_until_next_turn=lambda m: True),

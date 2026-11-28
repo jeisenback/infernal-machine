@@ -56,10 +56,11 @@ class Flicker:
     counters: int = 0  # Daydream: "... with a +1/+1 counter on it"
     optional_target: bool = False  # The Mind Stone: "up to one other target"
     distinct: bool = False  # Ghostly Flicker: "two target ...": each a different one
+    counter_if: str = ""  # Essence Flux: "If it's a Spirit, put a +1/+1 counter on it.": a +1/+1 counter on the returned card of that type
 
     def resolve(self, game: Game, controller: Seat, target: Any) -> None:
         if target is not None:
-            game.flicker(target, controller, self.when, self.to, self.under_owner, counters=self.counters)
+            game.flicker(target, controller, self.when, self.to, self.under_owner, counters=self.counters, counter_if=self.counter_if)
 
 
 @dataclass(frozen=True)
