@@ -118,6 +118,7 @@ from .outcomes import (  # noqa: F401
     Draw,
     BottomFromHandThenDraw,
     DrawThenPutBack,
+    OpponentsDrawThenYouDraw,
     EachCreatesTokens,
     EachDraw,
     EachMayWheel,

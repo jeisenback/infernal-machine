@@ -1701,6 +1701,8 @@ The `effects` package reads an instant's or sorcery's rules text one sentence at
     amount before it and adds N (`tests/test_amount_plus.py`).
   - "Put any number of cards from your hand on the bottom of your library, then draw that many cards plus one." (Valakut Awakening,
     `BottomFromHandThenDraw`): `Game.bottom_any_from_hand` asks for one card at a time until "Done" (`tests/test_bottom_from_hand.py`).
+  - "Each opponent draws a card, then you draw a card for each opponent who drew a card this way." (Cut a Deal,
+    `OpponentsDrawThenYouDraw`): an opponent with an empty library draws nothing and isn't counted (`tests/test_cut_a_deal.py`, CR 121.3).
   - "Any number of target nonland permanents you control phase out." (Clever Concealment) is Guardian of Faith's `PhaseOut` with a wider
     target and without "other" (`tests/test_phase_out_permanents.py`, CR 702.26).
   - A player with hexproof or shroud (`tests/test_player_hexproof.py`, CR 702.11c, 702.18c): "You have hexproof." and "You have
