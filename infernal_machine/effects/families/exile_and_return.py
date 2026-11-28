@@ -519,7 +519,7 @@ class PhaseOut:
     """Guardian of Faith: "any number of other target creatures you control phase out." They (and what is attached to them) are treated
     as though they don't exist until their controller's next untap step."""
     target: str = "creature you control"
-    another = True
+    another: bool = True  # Clever Concealment: "Any number of target nonland permanents you control phase out." (itself too)
     any_number = True
     multi_target = True
     optional_target = True

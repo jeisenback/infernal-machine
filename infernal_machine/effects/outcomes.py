@@ -2866,7 +2866,8 @@ _TEMPLATES: list[tuple[re.Pattern, Callable[[re.Match], Any]]] = [
     (re.compile(r"double the value of X\.", re.I), lambda m: DoubleXOfTriggeringSpell()),
     (re.compile(r"copy that ability\. You may choose new targets for the copy\.", re.I), lambda m: CopyTriggeringAbility(True)),
     (re.compile(r"copy target triggered ability you control( twice)?\.", re.I), lambda m: CopyTriggeredAbility(times=2 if m[1] else 1)),
-    (re.compile(r"any number of other target creatures you control phase out\.", re.I), lambda m: PhaseOut()),
+    (re.compile(r"any number of (other )?target (creature|nonland permanent)s you control phase out\.", re.I),
+     lambda m: PhaseOut(m[2].lower() + " you control", another=bool(m[1]))),  # Guardian of Faith; Clever Concealment
     (re.compile(r"create a white Aura enchantment token named Contract attached to target creature an opponent controls\. The token has "
                 r"enchant creature and \"Whenever enchanted creature attacks, it gets \+2/\+0 until end of turn if it's attacking one of "
                 r"your opponents\. Otherwise, its controller loses 2 life\.\"", re.I), lambda m: CreateContract()),
