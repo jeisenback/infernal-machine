@@ -1705,6 +1705,9 @@ The `effects` package reads an instant's or sorcery's rules text one sentence at
     `OpponentsDrawThenYouDraw`): an opponent with an empty library draws nothing and isn't counted (`tests/test_cut_a_deal.py`, CR 121.3).
   - "If it's a Spirit, put a +1/+1 counter on it." after an immediate blink (Essence Flux) folds into the `Flicker` by one `Follow` row
     (`counter_if`): the card that returns gets the counter if it has that creature type (`tests/test_essence_flux.py`).
+  - "Enchanted creature loses all abilities and is a green Elk creature with base power and toughness 3/3." (Kenrith's Transformation,
+    Frogify, Reprobation, Ichthyomorphosis and four more): like Darksteel Mutation, the lost abilities and the base size apply and the
+    color and creature type are not replaced (`tests/test_aura_base_size.py`, CR 613.4b).
   - "Any number of target nonland permanents you control phase out." (Clever Concealment) is Guardian of Faith's `PhaseOut` with a wider
     target and without "other" (`tests/test_phase_out_permanents.py`, CR 702.26).
   - A player with hexproof or shroud (`tests/test_player_hexproof.py`, CR 702.11c, 702.18c): "You have hexproof." and "You have
