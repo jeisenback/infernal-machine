@@ -402,6 +402,7 @@ from .families.library_and_hand import (  # noqa: F401
     Discard,
     DiscardHandsDrawGreatest,
     Draw,
+    BottomFromHandThenDraw,
     DrawThenPutBack,
     EXILE_DISCARDED_PROMPT,
     EachDraw,
@@ -2692,6 +2693,8 @@ _TEMPLATES: list[tuple[re.Pattern, Callable[[re.Match], Any]]] = [
     (re.compile(r"you may shuffle\.", re.I), lambda m: _MayShuffle()),
     (re.compile(rf"draw {_N_FIXED} cards, then put {_N_FIXED} cards from your hand on top of your library in any order\.", re.I),
      lambda m: DrawThenPutBack(_number(m[1]), _number(m[2]))),
+    (re.compile(r"put any number of cards from your hand on the bottom of your library, then draw that many cards plus (one|two|\d+)\.", re.I),
+     lambda m: BottomFromHandThenDraw(_number(m[1]))),  # Valakut Awakening
     (re.compile(rf"draw {_N_FIXED} cards, then put a card from your hand on the bottom of your library\.", re.I),  # Jace, Multiverse Architect
      lambda m: DrawThenPutBack(_number(m[1]), 1, bottom=True)),
     (re.compile(r"reveal cards from the top of your library until you reveal an? (creature or planeswalker|creature|artifact|planeswalker) card\. "

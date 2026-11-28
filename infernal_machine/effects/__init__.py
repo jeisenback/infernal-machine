@@ -116,6 +116,7 @@ from .outcomes import (  # noqa: F401
     CounterOrDoubleOnSecond,
     Drain,
     Draw,
+    BottomFromHandThenDraw,
     DrawThenPutBack,
     EachCreatesTokens,
     EachDraw,

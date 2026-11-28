@@ -313,6 +313,7 @@ DISCOVER_PROMPT = PromptKind("discover", "Cast for free (discover), or else put 
 DELVE_PROMPT = PromptKind("delve", "Exile which card from your graveyard to pay for ")  # followed by the spell's name
 UPKEEP_PROMPT = PromptKind("upkeep", "Pay the cumulative upkeep of ")  # followed by the permanent's name; Yes or No (No sacrifices it)
 PUT_BACK_PROMPT = PromptKind("put_back", "Put which card from your hand on top of your library? ")
+BOTTOM_FROM_HAND_PROMPT = PromptKind("bottom_from_hand", "Put a card from your hand on the bottom of your library")  # options: cards, then DONE
 WHEEL_PROMPT = PromptKind("wheel", "Discard your hand and draw a new hand? ")
 HIDEAWAY_PROMPT = PromptKind("hideaway", "Hide away a card for ")  # followed by the permanent's name; options: the top cards
 HIDEAWAY_PLAY_PROMPT = PromptKind("hideaway_play", "Play the hidden card for free: ")  # followed by its name; options: "Play it", "Don't"
@@ -6788,6 +6789,19 @@ class Game:
             chosen.append(card)
         seat.library = seat.library + chosen if bottom else self._ordered(seat, chosen) + seat.library
         self.broadcast({"event": "put_back", "seat": seat.index, "count": len(chosen)})
+
+    def bottom_any_from_hand(self, seat: Seat) -> int:
+        """Valakut Awakening: put any number of cards from your hand on the bottom of your library (one at a time, until DONE); how
+        many went."""
+        chosen: list[Card] = []
+        while seat.hand:
+            pick = seat.player.choose(BOTTOM_FROM_HAND_PROMPT, [c.name for c in seat.hand] + [DONE])
+            if pick >= len(seat.hand):
+                break
+            chosen.append(seat.hand.pop(pick))
+        seat.library = seat.library + chosen
+        self.broadcast({"event": "put_back", "seat": seat.index, "count": len(chosen)})
+        return len(chosen)
 
     def look_at_top(self, seat: Seat, count: int, card_type: str | None, to: str = "hand", take: int = 1, rest: str = "bottom") -> None:
         """Look at the top `count` cards: take one (or `take`) into the hand (a card of `card_type` if given, and then
