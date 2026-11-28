@@ -387,6 +387,15 @@ class EachDrawsThenDiscards:
 
 
 @dataclass(frozen=True)
+class BottomFromHandThenDraw:
+    """Valakut Awakening: "Put any number of cards from your hand on the bottom of your library, then draw that many cards plus one." """
+    plus: int
+
+    def resolve(self, game: Game, controller: Seat, target: Any) -> None:
+        game.draw(controller, game.bottom_any_from_hand(controller) + self.plus)
+
+
+@dataclass(frozen=True)
 class DrawThenPutBack:
     """Brainstorm: "Draw three cards, then put two cards from your hand on top of your library in any order." """
     draw: int
