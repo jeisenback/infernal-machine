@@ -377,6 +377,20 @@ class LookAtHand:
 
 
 @dataclass(frozen=True)
+class OpponentsDrawThenYouDraw:
+    """Cut a Deal: "Each opponent draws a card, then you draw a card for each opponent who drew a card this way." An opponent with an
+    empty library draws nothing (CR 121.3), so isn't counted."""
+
+    def resolve(self, game: Game, controller: Seat, target: Any) -> None:
+        drew = 0
+        for seat in game.opponents(controller):
+            before = len(seat.hand)
+            game.draw(seat, 1)
+            drew += len(seat.hand) > before
+        game.draw(controller, drew)
+
+
+@dataclass(frozen=True)
 class EachDrawsThenDiscards:
     """Geier Reach Sanitarium: "Each player draws a card, then discards a card." """
 
