@@ -358,6 +358,12 @@ class _ArtifactCreatureGetsCounter:
 
 
 @dataclass(frozen=True)
+class _SubtypeGetsCounter:
+    """ "If it's a Spirit, put a +1/+1 counter on it." after a Flicker that returns it right away (Essence Flux)."""
+    subtype: str
+
+
+@dataclass(frozen=True)
 class _GainsIfXAtLeast:
     """ "If X is three or more, that creature gains lifelink until end of turn." after PutCounters with X counters (Obsessive Pursuit)."""
     keywords: frozenset[str]
