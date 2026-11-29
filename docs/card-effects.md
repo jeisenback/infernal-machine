@@ -1711,6 +1711,8 @@ The `effects` package reads an instant's or sorcery's rules text one sentence at
   - "Whenever you tap this land for mana, target opponent creates a 1/1 colorless Spirit creature token." (Forbidden Orchard): the
     self event `tapped_for_mana`, fired by `Payment._spend_mana` as it taps the source; with a target it is not a mana ability and uses
     the stack (`tests/test_tapped_for_mana.py`, CR 605.1b).
+  - "Each creature you control with a counter on it has "{T}: Add {G}."" (Rishkar, Peema Renegade): a group mana grant whose kind,
+    `WITH_COUNTER`, `Payment._mana_sources` gives only a creature with a counter on it (`tests/test_counter_mana_grant.py`).
   - "Any number of target nonland permanents you control phase out." (Clever Concealment) is Guardian of Faith's `PhaseOut` with a wider
     target and without "other" (`tests/test_phase_out_permanents.py`, CR 702.26).
   - A player with hexproof or shroud (`tests/test_player_hexproof.py`, CR 702.11c, 702.18c): "You have hexproof." and "You have

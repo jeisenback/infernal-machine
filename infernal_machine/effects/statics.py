@@ -1429,22 +1429,25 @@ _GRANT = re.compile(rf'(?:Equipped|Enchanted) (?:creature|land|permanent) has (?
 _ATTACHED_AND_GRANT = re.compile(rf'(?:Equipped|Enchanted) creature has ({_KEYWORDS}) and ".+"\.?')  # Fallen Ideal  # the quote's own full stop is inside it
 
 
-_GROUP_GRANT = re.compile(r'(Treasures|Artifacts|Creatures|Lands|Tokens|Creature tokens|Foods) you control have "(.+)"\.?')
+_GROUP_GRANT = re.compile(r'(Treasures|Artifacts|Creatures|Lands|Tokens|Creature tokens|Foods) you control have "(.+)"\.?'
+                          r'|(Each creature) you control with a counter on it has "(.+)"\.?')  # Rishkar, Peema Renegade
 
 
+WITH_COUNTER = "creature with a counter"
 _GROUP_KIND = {"Treasures": "Treasure", "Artifacts": "Artifact", "Creatures": "Creature", "Lands": "Land",
-               "Tokens": "token", "Creature tokens": "creature token", "Foods": "Food"}  # Jaheira, Springleaf Parade; read with has_type
+               "Tokens": "token", "Creature tokens": "creature token", "Foods": "Food",  # Jaheira, Springleaf Parade; read with has_type
+               "Each creature": WITH_COUNTER}  # Rishkar: a creature with a counter on it (Payment._mana_sources reads the counters)
 
 
 def is_group_mana_grant_line(line: str) -> bool:
     """Goldspan Dragon, Galazeth Prismari: "Treasures you control have "{T}, Sacrifice this artifact: Add ..."."; Enduring Vitality:
     "Creatures you control have "{T}: Add one mana of any color."" """
-    return (m := _GROUP_GRANT.fullmatch(line)) is not None and is_mana_ability(m[2])
+    return (m := _GROUP_GRANT.fullmatch(line)) is not None and is_mana_ability(m[2] or m[4])
 
 
 def _group_activated(line: str) -> tuple[str, ActivatedAbility] | None:
     """(type of permanent, the ability) for a line that gives a group of permanents an activated ability we understand."""
-    if (m := _GROUP_GRANT.fullmatch(line)) and not is_mana_ability(m[2]) and (a := _ACTIVATED.fullmatch(m[2])):
+    if (m := _GROUP_GRANT.fullmatch(line)) and m[2] and not is_mana_ability(m[2]) and (a := _ACTIVATED.fullmatch(m[2])):
         if ability := _parse_activated(m[2], a[1], a[2], False):
             return _GROUP_KIND[m[1]], ability
     return None
@@ -1478,8 +1481,8 @@ def group_activated_grants(card: Card) -> tuple[tuple[str, ActivatedAbility], ..
 @lru_cache(maxsize=None)
 def group_mana_grants(card: Card) -> tuple[tuple[str, str], ...]:
     """The mana abilities `card` gives to a group of permanents you control, as (type of permanent, the ability's line)."""
-    return tuple((_GROUP_KIND[m[1]], m[2]) for line in rules_lines(card)
-                 if (m := _GROUP_GRANT.fullmatch(line)) and is_mana_ability(m[2]))
+    return tuple((_GROUP_KIND[m[1] or m[3]], m[2] or m[4]) for line in rules_lines(card)
+                 if (m := _GROUP_GRANT.fullmatch(line)) and is_mana_ability(m[2] or m[4]))
 
 
 @lru_cache(maxsize=None)

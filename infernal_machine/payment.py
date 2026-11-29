@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING
 from .analysis import is_land
 from .cards import Card, has_keyword
 from .effects import (rules_statics, additional_land_mana, charge_mana, chosen_color_mana, counter_mana, counter_removal_mana, filter_mana_ability,
-                      granted_land_mana, granted_mana, group_mana_grants, has_next_x_rider, is_identity_mana_land, land_mana_units,
+                      granted_land_mana, granted_mana, group_mana_grants, WITH_COUNTER, has_next_x_rider, is_identity_mana_land, land_mana_units,
                       makes_mana_by_power, one_color_mana_amount, mana_ability, mana_ability_needs_no_tap, mana_ability_sacrifices, mana_among_legendary,
                       mana_bonus, counter_any_color, mana_by_amount, mana_by_count, mana_condition, mana_extra_cost, mana_life_condition, mana_life_cost, mana_life_types, mana_lines,
                       mana_of_imprinted, mana_pain, mana_per_color, mana_skips_untap, mana_per_count, mana_restriction, mana_threshold, reflected_mana, restricted_mana,
@@ -142,7 +142,8 @@ class ManaPayer:
             if not is_land(permanent.card) and self.game._ability_barred(permanent, mana=True):
                 continue  # Stony Silence, Grand Abolisher: its mana ability can't be activated either
             card = permanent.card
-            if grants and not is_land(card) and (given := tuple(line for kind, line in grants if has_type(card, kind))):
+            if grants and not is_land(card) and (given := tuple(line for kind, line in grants if (
+                    has_type(card, "Creature") and any(permanent.counters.values()) if kind == WITH_COUNTER else has_type(card, kind)))):
                 card = with_granted_mana(card, given)  # Goldspan Dragon, Galazeth Prismari
             pain, damage = mana_pain(card) or (frozenset(), 0)
             if (condition := mana_condition(card)) and not self.game.condition_holds(condition, seat, permanent):
