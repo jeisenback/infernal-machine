@@ -692,6 +692,8 @@ _ATTACHED_SCALED = re.compile(rf"(?:Enchanted|Equipped) creature gets {_PT} for 
 # Whispersilk Cloak, Aqueous Form: "can't be blocked" (a pseudo-keyword the combat code asks for), perhaps with real keywords too.
 _ATTACHED_UNBLOCKABLE = re.compile(rf"(?:Enchanted|Equipped) creature can't be blocked(?: and has ({_KEYWORDS_BARE}))?\.")
 _ATTACHED_PT_UNBLOCKABLE = re.compile(rf"(?:Enchanted|Equipped) creature gets {_PT} and can't be blocked\.")  # Aether Tunnel
+_ATTACHED_TYPED_UNBLOCKABLE = re.compile(rf"(?:Enchanted|Equipped) creature has ({_KW}), is an? ([A-Z][a-z]+) in addition to its other "
+                                         r"types, and can't be blocked\.")  # Brotherhood Regalia
 
 
 _ATTACHED_TYPED = re.compile(rf"Enchanted creature gets {_PT}, has ({_KW}(?: and {_KW})*), and is an? ([A-Z][a-z]+) in addition "
@@ -1628,6 +1630,8 @@ def attached_abilities(card: Card) -> tuple[AttachedBuff, ...]:
         elif m := _ATTACHED_SCALED.fullmatch(line):
             buffs.append(AttachedBuff(Modifier(_signed(m[1]), _signed(m[2]), _keyword_list(m[4]) if m[4] else frozenset()), line,
                                       per=_PER[m[3]]))
+        elif m := _ATTACHED_TYPED_UNBLOCKABLE.fullmatch(line):
+            buffs.append(AttachedBuff(Modifier(keywords=_keyword_list(m[1]) | {CANT_BE_BLOCKED}), line, subtype=m[2]))
         elif m := _ATTACHED_PT_UNBLOCKABLE.fullmatch(line):
             buffs.append(AttachedBuff(Modifier(_signed(m[1]), _signed(m[2]), frozenset({CANT_BE_BLOCKED})), line))
         elif m := _ATTACHED_UNBLOCKABLE.fullmatch(line):
