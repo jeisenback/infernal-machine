@@ -330,6 +330,7 @@ from .statics import (  # noqa: F401
     graveyard_statics,
     group_activated_grants,
     group_mana_grants,
+    WITH_COUNTER,
     hand_size_counter,
     is_additional_mana_line,
     is_haste_abilities_line,
