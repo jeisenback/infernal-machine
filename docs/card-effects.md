@@ -1732,6 +1732,9 @@ The `effects` package reads an instant's or sorcery's rules text one sentence at
   - "Another target creature gains lifelink until end of turn." (Heliod, Sun-Crowned; Saru, Selfless Savior; Consume Strength's second
     sentence): the `Pump` template with "another", which keeps the source out and, in a spell, the creature already targeted
     (`another` and `distinct`, `tests/test_another_target_pump.py`, CR 115.3). 59 cards whose only gap it was are fully playable.
+  - Target kinds "creature with flying" / "without flying" (and reach, defender, trample, deathtouch, haste, vigilance: Plummet, Pit
+    Trap's "attacking creature without flying") and "artifact or land" (Demolish, Price of Freedom): the targeting read them already, the
+    parser's `_PERMANENT_KIND` now does (`tests/test_target_kinds_flying.py`). 59 cards whose only gap these were are fully playable.
   - "Any number of target nonland permanents you control phase out." (Clever Concealment) is Guardian of Faith's `PhaseOut` with a wider
     target and without "other" (`tests/test_phase_out_permanents.py`, CR 702.26).
   - A player with hexproof or shroud (`tests/test_player_hexproof.py`, CR 702.11c, 702.18c): "You have hexproof." and "You have

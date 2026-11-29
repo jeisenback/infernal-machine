@@ -27,6 +27,9 @@ from infernal_machine.report import unsupported_lines  # noqa: E402
 from tests.test_effects import BEAR, COMMANDER, FOREST, OGRE, RAINBOW  # noqa: E402
 from tests.test_game import ScriptedPlayer  # noqa: E402
 
+BIRD = Card(name="Bird", mana_cost="{1}", cmc=1.0, type_line="Creature \u2014 Bird", oracle_text="Flying", power="1", toughness="1")  # something
+# with flying to aim at (Plummet: "Destroy target creature with flying.")
+
 def run_stack(game: Game) -> None:
     """Resolve everything on the stack, with the state-based actions between resolutions that a real priority round has (CR 704.3): a creature
     that is dealt lethal damage dies before its Enrage trigger can be set off again."""
@@ -57,7 +60,7 @@ def table(card: Card) -> tuple[Game, object]:
         seat.hand, seat.command_zone = [], []
     mine, theirs = game.seats
     mine.battlefield = [Permanent(RAINBOW) for _ in range(12)] + [Permanent(BEAR, sick=False)]
-    theirs.battlefield = [Permanent(OGRE), Permanent(BEAR)]
+    theirs.battlefield = [Permanent(OGRE), Permanent(BEAR), Permanent(BIRD)]
     mine.hand = [card, FOREST]
     mine.graveyard, theirs.graveyard = [BEAR], [OGRE]
     return game, mine
