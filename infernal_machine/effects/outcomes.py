@@ -4075,6 +4075,8 @@ _CONDITIONS = [
     (re.compile(r"this is the (first|second|third) time this ability has resolved this turn"),  # Tannuk, Memorial Ensign
      lambda m: Condition("nth_resolution", ("first", "second", "third").index(m[1]) + 1)),
     (re.compile(r"you created a token this turn"), lambda m: Condition("created_token")),
+    (re.compile(r"you control the artifact with the greatest mana value or tied for the greatest mana value"),  # Padeem
+     lambda m: Condition("greatest_artifact")),
     (re.compile(r"you control (seven) or more lands with different names"),  # Field of the Dead
      lambda m: Condition("lands_different_names", _number(m[1]))),
     (re.compile(r"you control (eight) or more artifacts with the same name as one another"),  # Mechanized Production

@@ -3543,6 +3543,9 @@ class Game:
             return any(sum(1 for turn, _ in other.cast_log if turn == self.turn - 1) >= 2 for other in self.seats)
         if kind in ("day", "night"):
             return self.day_night == kind
+        if kind == "greatest_artifact":  # Padeem: an artifact you control has the greatest mana value among all artifacts, or ties it
+            yours = [p.card.cmc for p in seat.battlefield if "Artifact" in p.card.type_line]
+            return bool(yours) and max(yours) >= max(p.card.cmc for s in self.seats for p in s.battlefield if "Artifact" in p.card.type_line)
         if kind == "lands_different_names":  # Field of the Dead: "seven or more lands with different names"
             return len({p.card.name for p in seat.battlefield if is_land(p.card)}) >= condition.count
         if kind == "subject_unique_name":  # Guardian Project: no other creature you control nor creature card in your graveyard has its name
