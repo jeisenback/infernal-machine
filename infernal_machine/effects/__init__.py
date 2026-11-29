@@ -57,6 +57,7 @@ from .outcomes import (  # noqa: F401
     Awaken,
     Annihilate,
     MeleePump,
+    PumpPerSharedAttacker,
     AttachAura,
     AttackingTokens,
     TokensJoinAttack,

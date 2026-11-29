@@ -229,6 +229,23 @@ class PumpSource:
 
 
 @dataclass(frozen=True)
+class PumpPerSharedAttacker:
+    """Shared Animosity: "it gets +1/+0 until end of turn for each other attacking creature that shares a creature type with it." (the
+    attacking creatures are counted as it resolves)"""
+    power: int
+    toughness: int
+    binds = SOURCE
+
+    def resolve(self, game: Game, controller: Seat, target: Any) -> None:
+        if target is None:
+            return
+        types = set(game.subtypes(target))
+        n = sum(1 for a in game.combat.attacks if a.attacker is not target and types & set(game.subtypes(a.attacker)))
+        if n:
+            game.modify_until_end_of_turn(target, Modifier(self.power * n, self.toughness * n))
+
+
+@dataclass(frozen=True)
 class MeleePump:
     """Melee (CR 702.121a): "Whenever this creature attacks, it gets +1/+1 until end of turn for each opponent you attacked with a
     creature this combat." A player is attacked only by an attack on that player, not on a planeswalker they control (CR 702.121b)."""
