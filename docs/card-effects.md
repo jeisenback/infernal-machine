@@ -1713,6 +1713,8 @@ The `effects` package reads an instant's or sorcery's rules text one sentence at
     the stack (`tests/test_tapped_for_mana.py`, CR 605.1b).
   - "Each creature you control with a counter on it has "{T}: Add {G}."" (Rishkar, Peema Renegade): a group mana grant whose kind,
     `WITH_COUNTER`, `Payment._mana_sources` gives only a creature with a counter on it (`tests/test_counter_mana_grant.py`).
+  - "Equipped creature has ward {2}, is an Assassin in addition to its other types, and can't be blocked." (Brotherhood Regalia): one
+    `AttachedBuff` with the keyword, the creature type and "can't be blocked" (`tests/test_regalia.py`).
   - "Any number of target nonland permanents you control phase out." (Clever Concealment) is Guardian of Faith's `PhaseOut` with a wider
     target and without "other" (`tests/test_phase_out_permanents.py`, CR 702.26).
   - A player with hexproof or shroud (`tests/test_player_hexproof.py`, CR 702.11c, 702.18c): "You have hexproof." and "You have
