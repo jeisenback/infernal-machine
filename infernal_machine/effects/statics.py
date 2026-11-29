@@ -1398,6 +1398,27 @@ _ATTACHED_BECOMES_SMALL = re.compile(rf"Enchanted creature loses all abilities a
 _ATTACHED_VEHICLE = re.compile(r"Enchanted permanent is a Vehicle artifact with crew (\d+) and it loses all other card types\.")
 
 
+# The Theros gods (Purphoros, Thassa, Heliod, Nylea, Karametra): "As long as your devotion to red is less than five, CARDNAME isn't a
+# creature." Game._devotion_gods swaps in the card without its creature type while the devotion is short (CR 700.5, 205.1a).
+_DEVOTION_GOD = re.compile(r"As long as your devotion to (white|blue|black|red|green)(?: and (white|blue|black|red|green))? is less than "
+                           r"(\w+), CARDNAME isn't a creature\.")
+_COLOR_LETTERS = {"white": "W", "blue": "U", "black": "B", "red": "R", "green": "G"}
+_SMALL_NUMBERS = {"three": 3, "four": 4, "five": 5, "six": 6, "seven": 7}
+
+
+@lru_cache(maxsize=None)
+def devotion_god(card: Card) -> tuple[str, int] | None:
+    """(the colors, as letters, and the devotion it needs) for a god that isn't a creature while its controller's devotion is lower."""
+    for line in rules_lines(card):
+        if (m := _DEVOTION_GOD.fullmatch(line)) and m[3] in _SMALL_NUMBERS:
+            return _COLOR_LETTERS[m[1]] + (_COLOR_LETTERS[m[2]] if m[2] else ""), _SMALL_NUMBERS[m[3]]
+    return None
+
+
+def is_devotion_god_line(line: str) -> bool:
+    return (m := _DEVOTION_GOD.fullmatch(line)) is not None and m[3] in _SMALL_NUMBERS
+
+
 @lru_cache(maxsize=None)
 def vehicle_crew(card: Card) -> int:
     """The N of an Aura's "Enchanted permanent is a Vehicle artifact with crew N and it loses all other card types.", or 0."""

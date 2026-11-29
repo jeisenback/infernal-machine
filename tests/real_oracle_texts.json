@@ -9442,6 +9442,73 @@
    "colors": [
     "U"
    ]
+  },
+  {
+   "name": "Purphoros, God of the Forge",
+   "mana_cost": "{3}{R}",
+   "type_line": "Legendary Enchantment Creature — God",
+   "oracle_text": "Indestructible\nAs long as your devotion to red is less than five, Purphoros isn't a creature.\nWhenever another creature you control enters, Purphoros deals 2 damage to each opponent.\n{2}{R}: Creatures you control get +1/+0 until end of turn.",
+   "power": "6",
+   "toughness": "5",
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Karametra, God of Harvests",
+   "mana_cost": "{3}{G}{W}",
+   "type_line": "Legendary Enchantment Creature — God",
+   "oracle_text": "Indestructible\nAs long as your devotion to green and white is less than seven, Karametra isn't a creature.\nWhenever you cast a creature spell, you may search your library for a Forest or Plains card, put it onto the battlefield tapped, then shuffle.",
+   "power": "6",
+   "toughness": "7",
+   "colors": [
+    "G",
+    "W"
+   ]
+  },
+  {
+   "name": "Thassa, God of the Sea",
+   "mana_cost": "{2}{U}",
+   "type_line": "Legendary Enchantment Creature — God",
+   "oracle_text": "Indestructible\nAs long as your devotion to blue is less than five, Thassa isn't a creature. (Each {U} in the mana costs of permanents you control counts toward your devotion to blue.)\nAt the beginning of your upkeep, scry 1.\n{1}{U}: Target creature you control can't be blocked this turn.",
+   "power": "5",
+   "toughness": "5",
+   "colors": [
+    "U"
+   ]
+  },
+  {
+   "name": "Thassa, Deep-Dwelling",
+   "mana_cost": "{3}{U}",
+   "type_line": "Legendary Enchantment Creature — God",
+   "oracle_text": "Indestructible\nAs long as your devotion to blue is less than five, Thassa isn't a creature.\nAt the beginning of your end step, exile up to one other target creature you control, then return that card to the battlefield under your control.\n{3}{U}: Tap another target creature.",
+   "power": "6",
+   "toughness": "5",
+   "colors": [
+    "U"
+   ]
+  },
+  {
+   "name": "Heliod, God of the Sun",
+   "mana_cost": "{3}{W}",
+   "type_line": "Legendary Enchantment Creature — God",
+   "oracle_text": "Indestructible\nAs long as your devotion to white is less than five, Heliod isn't a creature. (Each {W} in the mana costs of permanents you control counts toward your devotion to white.)\nOther creatures you control have vigilance.\n{2}{W}{W}: Create a 2/1 white Cleric enchantment creature token.",
+   "power": "5",
+   "toughness": "6",
+   "colors": [
+    "W"
+   ]
+  },
+  {
+   "name": "Nylea, God of the Hunt",
+   "mana_cost": "{3}{G}",
+   "type_line": "Legendary Enchantment Creature — God",
+   "oracle_text": "Indestructible\nAs long as your devotion to green is less than five, Nylea isn't a creature. (Each {G} in the mana costs of permanents you control counts toward your devotion to green.)\nOther creatures you control have trample.\n{3}{G}: Target creature gets +2/+2 until end of turn.",
+   "power": "6",
+   "toughness": "6",
+   "colors": [
+    "G"
+   ]
   }
  ],
  "undercity": "You can't enter this dungeon unless you \"venture into Undercity.\"\nSecret Entrance — Search your library for a basic land card, reveal it, put it into your hand, then shuffle. (Leads to: Forge, Lost Well)\nForge — Put two +1/+1 counters on target creature. (Leads to: Trap!, Arena)\nLost Well — Scry 2. (Leads to: Arena, Stash)\nTrap! — Target player loses 5 life. (Leads to: Archives)\nArena — Goad target creature. (Leads to: Archives, Catacombs)\nStash — Create a Treasure token. (Leads to: Catacombs)\nArchives — Draw a card. (Leads to: Throne of the Dead Three)\nCatacombs — Create a 4/1 black Skeleton creature token with menace. (Leads to: Throne of the Dead Three)\nThrone of the Dead Three — Reveal the top ten cards of your library. Put a creature card from among them onto the battlefield with three +1/+1 counters on it. It gains hexproof until your next turn. Then shuffle.",

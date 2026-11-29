@@ -30,7 +30,7 @@ from . import casting
 from .zones import (CAST_PLOTTED, PLOT, PLOTTED, CAST_EXILE, CAST_GRAVEYARD, CAST_PARAGON, CAST_PERMIT, CAST_TOP, EXILE, GRAVEYARD, LIBRARY, MILLED, PARAGON, PERMITS, PLAY_EXILE, PLAY_GRAVEYARD,
                     PLAY_PARAGON, PLAY_TOP, ZONE_PLAYS)
 from .effects.common import colors_spent
-from .effects import (HEXPROOF_FROM_COLOR, instant_loyalty, vehicle_crew, exiled_abilities_kind, opposes_searches, CastEncodedCopy, apply_copy_changes, copy_of, CopyChanges, Draw, EVENTS, Quantity, MorphCost, ReturnWithCounter, heard_on, morph_of, is_room, room_view, rules_lines, CANT_ATTACK, CANT_BLOCK, CANT_CREW, LOSES_ALL, NO_ACTIVATING, NO_ACTIVATING_NONMANA, NO_ACTIVATING_TAP, NO_UNTAP, PROTECTION_CHOSEN, ActivatedAbility, NinjutsuEnter, AlternativeCost, AttachAura, EntersTapped, GiveBack, Modal,
+from .effects import (HEXPROOF_FROM_COLOR, instant_loyalty, vehicle_crew, devotion_god, exiled_abilities_kind, opposes_searches, CastEncodedCopy, apply_copy_changes, copy_of, CopyChanges, Draw, EVENTS, Quantity, MorphCost, ReturnWithCounter, heard_on, morph_of, is_room, room_view, rules_lines, CANT_ATTACK, CANT_BLOCK, CANT_CREW, LOSES_ALL, NO_ACTIVATING, NO_ACTIVATING_NONMANA, NO_ACTIVATING_TAP, NO_UNTAP, PROTECTION_CHOSEN, ActivatedAbility, NinjutsuEnter, AlternativeCost, AttachAura, EntersTapped, GiveBack, Modal,
                       activates_as_though_haste, Amount, Condition, GraveyardCast, MassFilter, TriggeredAbility, WardCounter,
                       replacement_effects, temporary_clone_keyword, is_class, class_view, is_leveler, leveler_view, keeps_its_protection_aura, spares_your_attachments, granted_triggers, is_clone_line, copies_per_sacrifice, graveyard_statics, aura_controls, saga_chapters, granted_abilities, group_activated_grants, untaps_in_other_untap_steps, suspend_of, clone_rule, CloneRule, chooses_card_name, chooses_siege_mode, heals_before_damage, equip_target_discount, free_first_equip, free_equip_while, storied, your_turn_creature, chooses_creature_type, chooses_basic_land_type, enters_by_discarding_land, is_chosen_type_itself, annihilator_of, toxic_of, dredge_of, day_night_face, ninjutsu_of, sneak_of, foretell_of, plot_of, disturb_of, gift_of, FISH, OCTOPUS, SQUIRREL, PayToReturnSelf, ReturnThisFromGraveyard, Backup, encore_cost, embalm_cost, eternalize_cost, eternalize_discards, unearth_cost, damage_prevention, damage_modifiers, DamageModifier, rules_statics, CLUE, FOOD, TREASURE, madness_cost, miracle_cost, fused, bestow_aura, line_effects, ThroneOfTheDeadThree, activated_abilities, cycling, hand_abilities, chooses_color, color_choice_excludes, may_skip_untap, kicked_effects, attached_abilities, aura_kind, enters_tapped_rule, reconfigure_cost, cumulative_upkeep, devour, echo_cost, reanimation_aura, enters_prepared, enters_with_counters, unleashes, riots, amplify_of, has_sunburst, extra_votes, graveyard_casts, is_aftermath, graveyard_permission, top_of_library, CastExiledCopy, no_max_hand_size, begins_on_battlefield, begins_with_luck, hand_size_counter, power_toughness_amount, players_have_no_max_hand, entering_counters_amount,
                       SacrificeSelf,
@@ -393,6 +393,7 @@ class Permanent:
     original: "Card | None" = None  # a crewed Vehicle's real card, while it is an artifact creature
     reconfigured: "Card | None" = None  # an Equipment creature's real card, while it is attached (and not a creature)
     vehicled: "Card | None" = None  # Swift Reconfiguration: the real card, while an Aura makes it a Vehicle artifact (Game._vehicles)
+    ungodded: "Card | None" = None  # a Theros god's real card, while its controller's devotion is too low for it to be a creature
     attacked_turn: int | None = None  # the last turn it attacked
     lured_turn: int = 0  # the turn all creatures able to block it have to ("All creatures able to block target creature this turn do so.")
     must_block_turn: int = 0  # the turn it has to block if able ("Target creature blocks this turn if able.")
@@ -3192,7 +3193,8 @@ class Game:
         if kind == "basic_land_types":  # Domain
             return self.basic_land_types(controller)
         if kind == "devotion":  # Gray Merchant of Asphodel: every {B} (hybrid and Phyrexian too) in the mana costs of your permanents
-            return sum(len(re.findall(rf"\{{[^}}]*{amount.what}[^}}]*\}}", p.card.mana_cost)) for p in controller.battlefield)
+            return sum(len(re.findall(rf"\{{[^}}]*[{amount.what}][^}}]*\}}", p.card.mana_cost)) for p in controller.battlefield)  # Karametra:
+            # "devotion to green and white" ("GW"): a hybrid {G/W} counts once
         if kind == "sacrificed_power":  # the creature sacrificed to pay this ability's (or spell's) cost
             return self.resolving_item.sacrificed_power if self.resolving_item else 0
         if kind == "sacrificed_value":  # ... and its mana value (Reckoner's Bargain)
@@ -8205,6 +8207,8 @@ class Game:
                 permanent.card, permanent.original = permanent.original, None
             if permanent.vehicled is not None:  # after the crew: a crewed one's `original` is the Vehicle the Aura made it
                 permanent.card, permanent.vehicled = permanent.vehicled, None
+            if permanent.ungodded is not None:  # a god goes back to being its own card
+                permanent.card, permanent.ungodded = permanent.ungodded, None
             where = destination
             if destination == "graveyard" and permanent.paragon_life is not None:  # "exile it and you gain 2 life"
                 where = "exile"
@@ -8674,12 +8678,33 @@ class Game:
                 elif not n and permanent.vehicled is not None:
                     permanent.card, permanent.vehicled, permanent.original = permanent.vehicled, None, None
 
+    def _devotion_gods(self) -> None:
+        """The Theros gods: "As long as your devotion to red is less than five, CARDNAME isn't a creature." While the devotion is short its
+        card is the same card without the creature type (and so without power and toughness in play); once it is enough, its real card is
+        back (CR 700.5: devotion counts the mana symbols in the costs of the permanents its controller controls, the god's own too). A god
+        that stops being a creature leaves combat (CR 506.4)."""
+        for seat in self.seats:
+            for permanent in list(seat.battlefield):
+                real = permanent.ungodded or permanent.card
+                if (rule := devotion_god(real)) is None:
+                    continue
+                short = self.evaluate(Amount("devotion", rule[0]), seat) < rule[1]
+                if short and permanent.ungodded is None and "Creature" in real.type_line:
+                    permanent.ungodded = real
+                    permanent.card = dataclasses.replace(real, type_line=re.sub(r"\bCreature ", "", real.type_line, count=1))
+                    self.combat.attacks = [a for a in self.combat.attacks if a.attacker is not permanent]
+                    self.broadcast({"event": "not_a_creature", "card": real.name})
+                elif not short and permanent.ungodded is not None:
+                    permanent.card, permanent.ungodded = permanent.ungodded, None
+                    self.broadcast({"event": "is_a_creature", "card": real.name})
+
     def _check_state(self) -> None:
         """State-based actions (CR 704.5): losing the game, lethal damage, zero toughness or loyalty."""
         while True:
             changed = False
             self._unpair()
             self._vehicles()
+            self._devotion_gods()
             for seat in self.live_seats():
                 if seat.speed == 0 and any(self.has_keyword(p, "start your engines!") for p in seat.battlefield):  # CR 702.179: speed starts at 1
                     seat.speed = 1

@@ -1719,6 +1719,10 @@ The `effects` package reads an instant's or sorcery's rules text one sentence at
     counters on its own source (`tests/test_black_market.py`).
   - "if you control the artifact with the greatest mana value or tied for the greatest mana value" (Padeem, Consul of Innovation): the
     condition `greatest_artifact`, against every player's artifacts (`tests/test_greatest_artifact.py`).
+  - The Theros gods' "As long as your devotion to red is less than five, CARDNAME isn't a creature." (Purphoros, Thassa, Heliod, Nylea;
+    Karametra's "devotion to green and white is less than seven"): `Game._devotion_gods`, a state check like `_vehicles`, swaps in the
+    card without its creature type while the devotion is short and the real card once it is enough; a hybrid symbol of both colors
+    counts once, and the god leaves the battlefield as its real card (`tests/test_devotion_gods.py`, CR 700.5).
   - "Any number of target nonland permanents you control phase out." (Clever Concealment) is Guardian of Faith's `PhaseOut` with a wider
     target and without "other" (`tests/test_phase_out_permanents.py`, CR 702.26).
   - A player with hexproof or shroud (`tests/test_player_hexproof.py`, CR 702.11c, 702.18c): "You have hexproof." and "You have
