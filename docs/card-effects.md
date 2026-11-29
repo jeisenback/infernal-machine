@@ -1708,6 +1708,9 @@ The `effects` package reads an instant's or sorcery's rules text one sentence at
   - "Enchanted creature loses all abilities and is a green Elk creature with base power and toughness 3/3." (Kenrith's Transformation,
     Frogify, Reprobation, Ichthyomorphosis and four more): like Darksteel Mutation, the lost abilities and the base size apply and the
     color and creature type are not replaced (`tests/test_aura_base_size.py`, CR 613.4b).
+  - "Whenever you tap this land for mana, target opponent creates a 1/1 colorless Spirit creature token." (Forbidden Orchard): the
+    self event `tapped_for_mana`, fired by `Payment._spend_mana` as it taps the source; with a target it is not a mana ability and uses
+    the stack (`tests/test_tapped_for_mana.py`, CR 605.1b).
   - "Any number of target nonland permanents you control phase out." (Clever Concealment) is Guardian of Faith's `PhaseOut` with a wider
     target and without "other" (`tests/test_phase_out_permanents.py`, CR 702.26).
   - A player with hexproof or shroud (`tests/test_player_hexproof.py`, CR 702.11c, 702.18c): "You have hexproof." and "You have

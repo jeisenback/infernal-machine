@@ -122,6 +122,8 @@ declare("attacked_or_walker", re.compile(r"Whenever a creature attacks you or a 
         to="you", about_creature=True)
 declare("transformed", re.compile(rf"When(?:ever)? {_SELF} transforms into (?:{_SELF}|[A-Z][^,]*), (.+)", re.I))
 declare("enters_untapped", re.compile(rf"When {_SELF} enters untapped, (.+)", re.I))
+declare("tapped_for_mana", re.compile(rf"Whenever you tap {_SELF} for mana, (.+)", re.I))  # Forbidden Orchard (CR 605.1b: a
+# triggered ability with a target is not a mana ability, so it uses the stack); Payment._spend_mana
 declare("leaves", re.compile(rf"When(?:ever)? {_SELF} leaves the battlefield, (.+)", re.I))
 declare("tokens_created", re.compile(r"Whenever you create one or more creature tokens, (.+)", re.I), to="you")
 declare("tokens_enter", re.compile(r"Whenever one or more tokens you control enter, (.+)", re.I), to="you")
