@@ -2469,6 +2469,8 @@ _TEMPLATES: list[tuple[re.Pattern, Callable[[re.Match], Any]]] = [
      lambda m: TransmuteArtifact()),  # Transmute Artifact
     (re.compile(r"artifacts you control become artifact creatures with base power and toughness (\d+)/(\d+) until end of turn\.", re.I),
      lambda m: AnimateArtifacts(int(m[1]), int(m[2]))),  # Tezzeret the Seeker
+    (re.compile(r"each noncreature artifact you control becomes an? (\d+)/(\d+) artifact creature until end of turn\.", re.I),
+     lambda m: AnimateArtifacts(int(m[1]), int(m[2]), noncreature=True)),  # Cyberdrive Awakener
     (re.compile(r"search your library and/or graveyard for a creature card with mana value X or less and put it onto the battlefield\. If "
                 r"you search your library this way, shuffle\.", re.I), lambda m: SearchLibraryOrGraveyard("creature|mv<=x")),  # Finale of Devastation
     (re.compile(rf"if X is (\d+) or more, creatures you control get \+X/\+X and gain {_KEYWORDS} until end of turn\.", re.I),
