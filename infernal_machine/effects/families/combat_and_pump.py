@@ -147,6 +147,7 @@ class Pump:
     more_if: Condition | None = None
     instead: Modifier | None = None  # Tragic Slip: "That creature gets -13/-13 until end of turn instead if ..."
     instead_if: Condition | None = None
+    another: bool = False  # Heliod, Sun-Crowned: "Another target creature gains lifelink ...": not the source itself
 
     def resolve(self, game: Game, controller: Seat, target: Any) -> None:
         if target is not None:

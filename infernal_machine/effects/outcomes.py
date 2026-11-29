@@ -3485,7 +3485,9 @@ _TEMPLATES: list[tuple[re.Pattern, Callable[[re.Match], Any]]] = [
      lambda m: GrantProtection(m[1].lower())),
     (re.compile(rf"(?i:{_SELF}) gains protection from the color of your choice until end of turn\."),
      lambda m: GrantProtection(on_source=True)),
-    (re.compile(rf"(?i:target) {_PERMANENT_KIND} {_CHANGE}"), lambda m: Pump(_modifier(m, 2), m[1].lower())),
+    (re.compile(rf"(?i:(?:another )?target) {_PERMANENT_KIND} {_CHANGE}"),
+     lambda m: Pump(_modifier(m, 2), m[1].lower(), distinct=(another := m[0].lower().startswith("another")), another=another)),  # Heliod,
+    # Sun-Crowned: "Another target ..." (not the source; in a spell, not the creature an earlier sentence targeted: Consume Strength)
     (re.compile(r"choose artifact or enchantment\. destroy all permanents of the chosen type\.", re.I),
      lambda m: DestroyAllOfChosenType(("artifact", "enchantment"))),
     (re.compile(r"choose an artifact or creature you control\. create a token that's a copy of it\.", re.I),

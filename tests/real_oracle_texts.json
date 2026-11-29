@@ -9587,6 +9587,62 @@
    "colors": [
     "U"
    ]
+  },
+  {
+   "name": "Heliod, Sun-Crowned",
+   "mana_cost": "{2}{W}",
+   "type_line": "Legendary Enchantment Creature — God",
+   "oracle_text": "Indestructible\nAs long as your devotion to white is less than five, Heliod isn't a creature.\nWhenever you gain life, put a +1/+1 counter on target creature or enchantment you control.\n{1}{W}: Another target creature gains lifelink until end of turn.",
+   "power": "5",
+   "toughness": "5",
+   "colors": [
+    "W"
+   ]
+  },
+  {
+   "name": "Saru, Unthreatened",
+   "mana_cost": "{2}{G}",
+   "type_line": "Legendary Creature — Kelpien Officer",
+   "oracle_text": "Flash\nWhen Saru enters, another target creature you control gains hexproof until end of turn. (It can't be the target of spells or abilities your opponents control.)",
+   "power": "3",
+   "toughness": "2",
+   "colors": [
+    "G"
+   ]
+  },
+  {
+   "name": "Consume Strength",
+   "mana_cost": "{1}{B}{G}",
+   "type_line": "Instant",
+   "oracle_text": "Target creature gets +2/+2 until end of turn. Another target creature gets -2/-2 until end of turn.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "B",
+    "G"
+   ]
+  },
+  {
+   "name": "Selfless Savior",
+   "mana_cost": "{W}",
+   "type_line": "Creature — Dog",
+   "oracle_text": "Sacrifice this creature: Another target creature you control gains indestructible until end of turn. (Damage and effects that say \"destroy\" don't destroy it.)",
+   "power": "1",
+   "toughness": "1",
+   "colors": [
+    "W"
+   ]
+  },
+  {
+   "name": "Leeching Bite",
+   "mana_cost": "{1}{G}",
+   "type_line": "Instant",
+   "oracle_text": "Target creature gets +1/+1 until end of turn. Another target creature gets -1/-1 until end of turn.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "G"
+   ]
   }
  ],
  "undercity": "You can't enter this dungeon unless you \"venture into Undercity.\"\nSecret Entrance — Search your library for a basic land card, reveal it, put it into your hand, then shuffle. (Leads to: Forge, Lost Well)\nForge — Put two +1/+1 counters on target creature. (Leads to: Trap!, Arena)\nLost Well — Scry 2. (Leads to: Arena, Stash)\nTrap! — Target player loses 5 life. (Leads to: Archives)\nArena — Goad target creature. (Leads to: Archives, Catacombs)\nStash — Create a Treasure token. (Leads to: Catacombs)\nArchives — Draw a card. (Leads to: Throne of the Dead Three)\nCatacombs — Create a 4/1 black Skeleton creature token with menace. (Leads to: Throne of the Dead Three)\nThrone of the Dead Three — Reveal the top ten cards of your library. Put a creature card from among them onto the battlefield with three +1/+1 counters on it. It gains hexproof until your next turn. Then shuffle.",
