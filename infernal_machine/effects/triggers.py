@@ -173,7 +173,8 @@ _WATCHES = {
     "sacrifice": re.compile(r"When(?:ever)? you sacrifice (?:an?|another) (token|artifact|land|Clue|Food|Treasure|enchantment), (.+)", re.I),
     "creature_attacks": re.compile(r"Whenever a creature you control attacks, (.+)", re.I),
     "expend": re.compile(r"Whenever you expend (\d+), (.+)", re.I),
-    "plus_counters_put_on": re.compile(r"Whenever one or more \+1/\+1 counters are put on (another|an?) (non-(?-i:[A-Z][a-z]+) creature|creature|"
+    "plus_counters_put_on": re.compile(r"Whenever (?:one or more \+1/\+1 counters are put on|you put one or more \+1/\+1 counters on) "
+                                       r"(another|an?) (non-(?-i:[A-Z][a-z]+) creature|creature|"
                                        r"permanent) you control, (.+)", re.I),  # Enduring Scalelord, Shalai and Hallar, Wildwood Scourge
     "combat_damage_dealt": re.compile(rf"Whenever (a|one or more) (nontoken creatures?|legendary creatures?|{_TRIBE}(?: or {_TRIBE})*)(?: creatures?)? you control deals? combat damage "
                                       r"to (?:a player|an opponent), (.+)", re.I),  # Ingenious Infiltrator, Prosperous Thief; Parapet Thrasher

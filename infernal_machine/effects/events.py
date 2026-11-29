@@ -107,7 +107,8 @@ declare("attacks_with_greater", re.compile(rf"Whenever {_SELF} attacks with anot
 # (CR 702.149a); Combat.declare_attackers: the powers as attackers are declared
 declare("damaged", re.compile(rf"When(?:ever)? {_SELF} is dealt damage, (.+)", re.I))  # Enrage; Game.deal_damage
 declare("becomes_monstrous", re.compile(rf"When(?:ever)? {_SELF} becomes monstrous, (.+)", re.I))  # Game.become_monstrous; x is N
-declare("plus_counters_put", re.compile(rf"Whenever one or more \+1/\+1 counters are put on {_SELF}, (.+)", re.I))  # Game.put_counters,
+declare("plus_counters_put", re.compile(rf"Whenever (?:one or more \+1/\+1 counters are put on|you put one or more \+1/\+1 counters on) "
+                                     rf"{_SELF}, (.+)", re.I))  # (Exemplar of Light: "you put" is read as any player putting them)  # Game.put_counters,
 # move_counters and _enter (CR 122.6: as it enters with them too); x is how many
 declare("attacks_player", re.compile(rf"Whenever {_SELF} attacks an opponent, (.+)", re.I))
 declare("blocks", re.compile(rf"Whenever {_SELF} blocks, (.+)", re.I))

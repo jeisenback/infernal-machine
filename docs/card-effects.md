@@ -1725,6 +1725,8 @@ The `effects` package reads an instant's or sorcery's rules text one sentence at
     counts once, and the god leaves the battlefield as its real card (`tests/test_devotion_gods.py`, CR 700.5).
   - "it gets +1/+0 until end of turn for each other attacking creature that shares a creature type with it." (Shared Animosity):
     `PumpPerSharedAttacker` counts the other attackers as it resolves (`tests/test_shared_animosity.py`).
+  - "Whenever you put one or more +1/+1 counters on a creature you control" (Terrasymbiosis, Casey Jones) and "... on this creature"
+    (Exemplar of Light) are the "counters are put on" triggers; who put them is not told apart (`tests/test_you_put_counters.py`).
   - "Any number of target nonland permanents you control phase out." (Clever Concealment) is Guardian of Faith's `PhaseOut` with a wider
     target and without "other" (`tests/test_phase_out_permanents.py`, CR 702.26).
   - A player with hexproof or shroud (`tests/test_player_hexproof.py`, CR 702.11c, 702.18c): "You have hexproof." and "You have
