@@ -2812,7 +2812,8 @@ _TEMPLATES: list[tuple[re.Pattern, Callable[[re.Match], Any]]] = [
                 r"(?:revealed this way|from among them) (into your hand|onto the battlefield) and the rest on the bottom of your library in "
                 r"(?:any|a random) order\.", re.I),
      lambda m: RevealTopPutAll(_number(m[1]), _card_kind(f"{m[2]} card{m[3] or ''}"), _DESTINATIONS[m[4]])),  # Goblin Ringleader, Muxus
-    (re.compile(r"add \{([WUBRGC])\} for each (creature you control|(?-i:[A-Z][a-z]+) on the battlefield|(?-i:[A-Z][a-z]+) you control)\.", re.I),
+    (re.compile(r"add \{([WUBRGC])\} for each (creature you control|(?-i:[A-Z][a-z]+) on the battlefield|(?-i:[A-Z][a-z]+) you control"
+                r"|[a-z]+ counter on (?:this (?:enchantment|artifact|creature)|CARDNAME))\.", re.I),  # Black Market: "... charge counter on this enchantment"
      lambda m: AddManaForEach(m[1].upper(), a) if (a := _amount("the number of " + m[2] if " on the battlefield" in m[2] and not m[2].startswith("the") else m[2])) else None),
     (re.compile(r"until end of turn, you don't lose this mana as steps and phases end\.", re.I), lambda m: KeepManaThisTurn()),
     (re.compile(r"exile (?:CARDNAME|this spell) with (a|two|three|four|five|\d+) time counters? on it\.", re.I),
