@@ -132,7 +132,9 @@ def build(card: Card, ability: ActivatedAbility) -> Setup:
     # (the permanents the cost uses come first, so the first option the game offers is one of them; then a creature to aim at)
     relic = Permanent(Card(name="My Relic", type_line="Artifact"))
     mine.battlefield = on_table + [Permanent(BEAR, sick=False), relic] + lands + ([source] if source else [])
-    theirs.battlefield = [Permanent(OGRE), Permanent(BEAR), Permanent(Card(name="Their Relic", type_line="Artifact")),
+    theirs.battlefield = [Permanent(OGRE), Permanent(BEAR), Permanent(Card(name="Their Bird", type_line="Creature \u2014 Bird", oracle_text="Flying",
+                                                                        power="1", toughness="1")),  # "target creature with flying"
+                          Permanent(Card(name="Their Relic", type_line="Artifact")),
                           Permanent(Card(name="Their Shrine", type_line="Enchantment"))]
     mine.graveyard, theirs.graveyard = [BEAR, Card(name="Old Relic", type_line="Artifact"), Card(name="Old Shrine", type_line="Enchantment"),
                                         Card(name="Old Land", type_line="Land")], [OGRE]  # (a land card: Floral Evoker)
