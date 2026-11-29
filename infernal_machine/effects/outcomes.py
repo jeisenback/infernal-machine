@@ -94,6 +94,7 @@ from .families.combat_and_pump import (  # noqa: F401
     PumpOtherAttackers,
     PumpSource,
     MeleePump,
+    PumpPerSharedAttacker,
     PumpThatIfType,
     PumpThatIfTreasure,
     Suspect,
@@ -3584,6 +3585,8 @@ _TEMPLATES: list[tuple[re.Pattern, Callable[[re.Match], Any]]] = [
     (re.compile(rf"(?i:{_SELF}|he|she) {_CHANGE}"), lambda m: PumpSource(_modifier(m, 1))),  # Hydro-Man: "he gets +1/+1 ..."
     (re.compile(r'until your next turn, (?:he|she|it|CARDNAME) becomes a land and gains "\{T\}: Add \{([WUBRGC])\}\."', re.I),
      lambda m: BecomeLandUntilNextTurn(m[1])),  # Hydro-Man
+    (re.compile(rf"(?i:{_SELF}) gets \+(\d+)/\+(\d+) until end of turn for each other attacking creature that shares a creature type "
+                r"with it\."), lambda m: PumpPerSharedAttacker(int(m[1]), int(m[2]))),  # Shared Animosity
     (re.compile(rf"(?i:{_SELF}) gets {_PT} until end of turn and can't be blocked this turn\."),  # Nimrodel Watcher
      lambda m: PumpSource(Modifier(_signed(m[1]), _signed(m[2]), frozenset({CANT_BE_BLOCKED})))),
     (re.compile(rf"(?i:{_SELF}) gets? {_PT_X} until end of turn\."),
