@@ -2307,8 +2307,8 @@ _TEMPLATES: list[tuple[re.Pattern, Callable[[re.Match], Any]]] = [
     (re.compile(r"exile (?:it|that token) at the beginning of the next end step\.", re.I), lambda m: _ExileTokenAtEnd()),
     # The riders of a return to the battlefield (issue #932), folded into the ReturnFromGraveyard before them.
     (re.compile(r"that creature gains haste\.", re.I), lambda m: _ReanimateRider("haste", True)),  # Apprentice Necromancer
-    (re.compile(r"(?:at the beginning of the next end step, sacrifice (?:it|that creature)|sacrifice (?:it|that creature) at the "
-                r"beginning of the next end step)\.", re.I), lambda m: _ReanimateRider("at_end", "sacrifice")),  # Apprentice Necromancer
+    (re.compile(r"(?:at the beginning of the next end step, sacrifice (?:it|that creature)|sacrifice that creature at the beginning "
+                r"of the next end step)\.", re.I), lambda m: _ReanimateRider("at_end", "sacrifice")),  # Apprentice Necromancer
     (re.compile(r"if it would leave the battlefield, exile it instead of putting it anywhere else\.", re.I),
      lambda m: _ReanimateRider("exile_if_leaves", True)),  # Whip of Erebos
     (re.compile(r"that creature is a black Zombie in addition to its other colors and types\.", re.I),
