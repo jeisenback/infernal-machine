@@ -3694,7 +3694,33 @@ _TEMPLATES: list[tuple[re.Pattern, Callable[[re.Match], Any]]] = [
     (re.compile(r"otherwise, (.+)\.", re.I), _otherwise),
     # Silver Shroud Costume: after an Equipment attached itself; last, so the older readings of "That creature gains haste" (Threaten) win
     (re.compile(rf"that creature gains {_KEYWORDS} until end of turn\.", re.I), lambda m: _ThatCreatureGains(_keyword_list(m[1]))),
+    # Issue #933, last so a reading of the whole sentence wins: "Up to two target creatures each get +1/+1 until end of turn." is the
+    # one-target sentence ("Target creature gets ...") once for each target, every one after the first a different creature.
+    (re.compile(r"(up to |one or )?(two|three|four|five) target creatures( you control| you don't control| your opponents control)? "
+                r"(?:each )?(get|gain|can't) (.+)\.", re.I), lambda m: _each_target(m)),
 ]
+
+
+_SINGULAR = {"get": "gets", "gain": "gains", "can't": "can't"}
+
+
+def _each_target(m: re.Match) -> list | None:
+    """ "Up to two target creatures each get ..." / "One or two target creatures each gain ..." / "Two target creatures can't block
+    this turn.": the sentence with one target, once for each."""
+    rest = re.sub(r"\band gain\b", "and gains", m[5])
+    optional = {"up to ": "all", "one or ": "after_first"}.get((m[1] or "").lower(), "none")
+    return _each_target_of(f"Target creature{m[3] or ''} {_SINGULAR[m[4].lower()]} {rest}.", _number(m[2]), optional)
+
+
+def _each_target_of(sentence: str, count: int, optional: str) -> list | None:
+    """`sentence` read with one target, `count` times: each an optional target ("all": up to N; "after_first": one or N) and each
+    after the first a different one (CR 115.3: the same object can't be chosen twice for one instance of the word "target")."""
+    single = _parse([sentence])
+    if not single or len(single) != 1 or not target_kind(single[0]) or not all(
+            hasattr(single[0], f) for f in ("optional_target", "distinct")):
+        return None
+    return [dataclasses.replace(single[0], optional_target=optional == "all" or (optional == "after_first" and n > 0), distinct=n > 0)
+            for n in range(count)]
 
 
 _YOUR_ACTION = (rf"(?:draw (?:a card|{_N} cards)|gain {_N} life|lose {_N} life"

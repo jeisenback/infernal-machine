@@ -1751,6 +1751,10 @@ The `effects` package reads an instant's or sorcery's rules text one sentence at
     would leave the battlefield, exile it instead of putting it anywhere else." (the replacement unearth has, CR 702.84a) and Liliana,
     Death's Majesty's "That creature is a black Zombie in addition to its other colors and types." (Whip of Erebos, Apprentice
     Necromancer, Goryo's Vengeance, Footsteps of the Goryo; `tests/test_reanimation_riders.py`).
+  - "Up to two / Two / One or two target creatures [you control] each get ... / gain ... / can't ..." (Symbiosis, Ghostform, Unearthly
+    Blizzard, Nefashu, Quickbeam, Upstart Ent): the sentence with one target ("Target creature gets ..."), once for each target, every
+    one after the first a different creature (CR 115.3); with "up to" each may be left out. Last in `_TEMPLATES`, so a reading of the
+    whole sentence wins (`tests/test_each_of_targets.py`). 35 cards whose only gap it was are fully playable.
   - "Any number of target nonland permanents you control phase out." (Clever Concealment) is Guardian of Faith's `PhaseOut` with a wider
     target and without "other" (`tests/test_phase_out_permanents.py`, CR 702.26).
   - A player with hexproof or shroud (`tests/test_player_hexproof.py`, CR 702.11c, 702.18c): "You have hexproof." and "You have
