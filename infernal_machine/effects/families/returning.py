@@ -8,6 +8,7 @@ from typing import Any, TYPE_CHECKING
 from ..targets import DEAD_SOURCE, DEAD_SUBJECT, MassFilter, PREVIOUS_TARGET, SOURCE, SOURCE_AND_SUBJECT
 from ...prompts import PromptKind
 from .base import Condition
+from ...characteristics import Modifier
 
 if TYPE_CHECKING:
     from ...game import Game, Seat
@@ -240,13 +241,35 @@ class ReturnFromGraveyard:
     another: bool = False  # Myr Retriever: "another target artifact card": not this creature's own card, now in the graveyard
     counter: str = ""  # Season of the Burrow: "... to the battlefield with an indestructible counter on it"
     battlefield_if: Condition | None = None  # Stitch Together: "Return that card ... to the battlefield instead if ..."
+    # The sentences after a return to the battlefield (issue #932), each folded in by a `Follow` row:
+    haste: bool = False  # "It gains haste." / "That creature gains haste [until end of turn]."
+    at_end: str = ""  # "exile" (Whip of Erebos) or "sacrifice" (Apprentice Necromancer): it leaves as the next end step begins
+    exile_if_leaves: bool = False  # Whip of Erebos: "If it would leave the battlefield, exile it instead of putting it anywhere else."
+    zombie: bool = False  # Liliana, Death's Majesty: "That creature is a black Zombie in addition to its other colors and types."
 
     def resolve(self, game: Game, controller: Seat, target: Any) -> None:
         if target is not None:
             subject = game.resolving_item.subject if game.resolving_item is not None else None  # Emeria Shepherd: "that land"
             to = "battlefield" if self.battlefield_if is not None and game.condition_holds(self.battlefield_if, controller,
                                                                                             subject=subject) else self.to
-            game.return_from_graveyard(target, controller, to, self.tapped, self.finality, counter=self.counter)
+            returned = game.return_from_graveyard(target, controller, to, self.tapped, self.finality, counter=self.counter,
+                                                  zombie=self.zombie)
+            if returned is None:
+                return
+            if self.haste:  # (as unearth's: haste only matters while it is summoning sick, this turn)
+                game.modify_until_end_of_turn(returned, Modifier(keywords=frozenset({"haste"})))
+            if self.exile_if_leaves:  # the replacement unearth has (CR 702.84a)
+                returned.unearthed = True
+            if self.at_end:
+                game.leave_at_next_end_step([returned], "exiled" if self.at_end == "exile" else "sacrificed",
+                                            "exile" if self.at_end == "exile" else "graveyard")
+
+
+@dataclass(frozen=True)
+class _ReanimateRider:
+    """A sentence after "Return target creature card from your graveyard to the battlefield." that sets one of its fields."""
+    field: str
+    value: Any
 
 
 @dataclass(frozen=True)

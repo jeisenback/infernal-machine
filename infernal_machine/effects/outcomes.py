@@ -365,6 +365,7 @@ from .families.returning import (  # noqa: F401
     GrantReturnWhenDies,
     GrantReturnSuspected,
     _ToBattlefieldInstead,
+    _ReanimateRider,
     RETURN_LAND_PROMPT,
     ReturnPerOpponent,
     CraftReturn,
@@ -2304,6 +2305,14 @@ _TEMPLATES: list[tuple[re.Pattern, Callable[[re.Match], Any]]] = [
     (re.compile(r"put your commander into your hand from the command zone\.", re.I), lambda m: CommanderToHand()),
     (re.compile(r"put (?:CARDNAME|this card) onto the battlefield from the command zone\.", re.I), lambda m: PutThisFromCommandZone()),
     (re.compile(r"exile (?:it|that token) at the beginning of the next end step\.", re.I), lambda m: _ExileTokenAtEnd()),
+    # The riders of a return to the battlefield (issue #932), folded into the ReturnFromGraveyard before them.
+    (re.compile(r"that creature gains haste\.", re.I), lambda m: _ReanimateRider("haste", True)),  # Apprentice Necromancer
+    (re.compile(r"(?:at the beginning of the next end step, sacrifice (?:it|that creature)|sacrifice that creature at the beginning "
+                r"of the next end step)\.", re.I), lambda m: _ReanimateRider("at_end", "sacrifice")),  # Apprentice Necromancer
+    (re.compile(r"if it would leave the battlefield, exile it instead of putting it anywhere else\.", re.I),
+     lambda m: _ReanimateRider("exile_if_leaves", True)),  # Whip of Erebos
+    (re.compile(r"that creature is a black Zombie in addition to its other colors and types\.", re.I),
+     lambda m: _ReanimateRider("zombie", True)),  # Liliana, Death's Majesty
     (re.compile(rf"if (.+), create {_N} (?:of those|Food) tokens instead\.", re.I),
      lambda m: _InsteadTokens(c, _count(m[2])) if (c := _condition(m[1])) else None),
     (re.compile(r"then if (.+), sacrifice this saga\. if you do, create (an? .+ token[^.]*)\.", re.I),  # The Misty Mountains Cold
@@ -4320,6 +4329,13 @@ _CONDITIONAL = Follows(
     Follow(_StunPerNonlandDiscard, Discard, lambda previous, marker: DiscardThenStun(previous.count, marker.kind),
            fits=lambda previous, marker: previous.who == "you" and previous.count is not None and not previous.random),
     Follow(_ExileTokenAtEnd, (CreateTokens, *_COPY_SENTENCES), set_fields(exile_at_end=lambda m: True)),
+    Follow(_ExileTokenAtEnd, ReturnFromGraveyard, set_fields(at_end=lambda m: "exile"), fits=lambda previous, marker: previous.to == "battlefield"),
+    Follow(_TokenHasHaste, ReturnFromGraveyard, set_fields(haste=lambda m: True),  # Whip of Erebos: "It gains haste."
+           fits=lambda previous, marker: previous.to == "battlefield"),
+    Follow(_ReanimateRider, ReturnFromGraveyard, lambda previous, marker: dataclasses.replace(previous, **{marker.field: marker.value}),
+           fits=lambda previous, marker: previous.to == "battlefield"),
+    Follow(_ThatCreatureGains, ReturnFromGraveyard, set_fields(haste=lambda m: True),  # Dawn of the Dead: "... haste until end of turn."
+           fits=lambda previous, marker: previous.to == "battlefield" and marker.keywords == frozenset({"haste"})),
     Follow(_InsteadTokens, CreateTokens, set_fields(more=lambda m: m.count, more_if=lambda m: m.condition)),
     Follow(_UntapThoseLands, RevealLands, set_fields(untap_if=lambda m: m.condition)),
     Follow(_UntapThatLand, FetchBasicLand, set_fields(untap_if=lambda m: m.condition)),

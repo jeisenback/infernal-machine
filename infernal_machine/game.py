@@ -435,7 +435,7 @@ class Permanent:
     stored: int = 0  # a number it remembers (the life Soulgorger Orgg's controller lost)
     goad_forever: "Seat | None" = None  # goaded for the rest of the game by this player (Life of the Party's copies)
     exile_if_dies: int | None = None  # the turn it was marked: exiled instead of dying that turn (Lava Coil)
-    unearthed: bool = False  # brought back with unearth: exiled instead of going anywhere else, and at the next end step
+    unearthed: bool = False  # brought back with unearth (or by Whip of Erebos): exiled instead of going anywhere else
     paragon_life: tuple["Seat", int] | None = None  # played with Serra Paragon: (who gains life, how much) when it goes to the graveyard
 
 
@@ -4839,31 +4839,44 @@ class Game:
         self._leave_together([(p, "returned") for p in permanents], destination="hand")
 
     def return_from_graveyard(self, target: GraveyardTarget, controller: Seat, to: str, tapped: bool = False,
-                              finality: bool = False, enchantment: bool = False, transformed: bool = False, counter: str = "") -> None:
+                              finality: bool = False, enchantment: bool = False, transformed: bool = False, counter: str = "",
+                              zombie: bool = False) -> Permanent | None:
         """Move a card out of a graveyard to its owner's hand, or onto the battlefield under
-        `controller`'s control (it stays its owner's card)."""
+        `controller`'s control (it stays its owner's card). The permanent it became, if it went onto the battlefield. `zombie`:
+        Liliana, Death's Majesty's "That creature is a black Zombie in addition to its other colors and types."."""
         seat, card = target.seat, target.card
         if card not in seat.graveyard:
-            return
+            return None
         if to not in ("hand", "library_top", "library_bottom") and self.caged(card):  # Grafdigger's Cage: it stays in the graveyard
-            return
+            return None
         seat.graveyard.remove(card)
         self.broadcast({"event": "left_graveyard", "seat": seat.index, "card": card.name, "to": to})
         self._left_graveyard(seat, [card])
         if to == "hand":
             seat.hand.append(card)
-        elif to in ("library_top", "library_bottom"):
+            return None
+        if to in ("library_top", "library_bottom"):
             seat.library.insert(0, card) if to == "library_top" else seat.library.append(card)
-        elif finality:
-            self._enter(controller, self._finality_spirit(card, seat))
+            return None
+        if finality:
+            permanent = self._finality_spirit(card, seat)
         elif transformed and card.flip is not None:  # a werewolf that died comes back on its other face
-            self._enter(controller, self._transformed_permanent(card, seat, tapped))
+            permanent = self._transformed_permanent(card, seat, tapped)
         elif enchantment:  # the Enduring cycle: back as an enchantment that is no longer a creature
-            self._enter(controller, Permanent(dataclasses.replace(card, power=None, toughness=None, type_line="Enchantment"),
-                                              sick=True, owner=seat, real_card=card))
+            permanent = Permanent(dataclasses.replace(card, power=None, toughness=None, type_line="Enchantment"),
+                                  sick=True, owner=seat, real_card=card)
+        elif zombie:  # CR 205.1b: the types and color are added; it is still the same card when it leaves (`real_card`)
+            head, dash, tail = card.type_line.partition("\u2014")
+            type_line = (card.type_line if "Zombie" in tail.split() else f"{head.strip()} \u2014 {tail.strip()} Zombie" if dash
+                         else f"{card.type_line} \u2014 Zombie")
+            became = dataclasses.replace(card, type_line=type_line,
+                                         colors=card.colors if "B" in card.colors else (*card.colors, "B"))
+            permanent = Permanent(became, sick=True, tapped=tapped, owner=seat, real_card=card)
         else:
-            self._enter(controller, Permanent(card, sick=True, tapped=tapped, loyalty=_starting_loyalty(card), owner=seat,
-                                              counters={counter: 1} if counter else {}))
+            permanent = Permanent(card, sick=True, tapped=tapped, loyalty=_starting_loyalty(card), owner=seat,
+                                  counters={counter: 1} if counter else {})
+        self._enter(controller, permanent)
+        return permanent
 
     def _finality_spirit(self, card: Card, owner: Seat) -> Permanent:
         """Excava, the Risen Past: the card returns with a finality counter, as a 1/1 Spirit creature with flying in addition to its
