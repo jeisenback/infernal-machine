@@ -1742,6 +1742,10 @@ The `effects` package reads an instant's or sorcery's rules text one sentence at
     out of combat there is none (`tests/test_defending_player_target.py`, CR 506.2).
   - Damage to "target opponent or planeswalker" (Searing Flesh, Ral, Storm Conduit, Jeskai Charm): a `_DAMAGE_KIND`, offered each opponent
     and each planeswalker, not the caster (`tests/test_opponent_or_planeswalker.py`). 21 cards whose only gap it was are fully playable.
+  - "Its controller loses / draws / mills / discards ..." after a targeted effect (Dream Fracture, Vapor Snag, Didn't Say Please, Launch
+    Party): `ItsControllerDoes` reads the rest as "you ..." and has the previous target's controller do it, a spell's or a permanent's
+    (the last one, if it has left the battlefield). A rest with "you" in it, and the sentence without a target before it (Fate
+    Foretold), are not read (`tests/test_its_controller.py`).
   - "Any number of target nonland permanents you control phase out." (Clever Concealment) is Guardian of Faith's `PhaseOut` with a wider
     target and without "other" (`tests/test_phase_out_permanents.py`, CR 702.26).
   - A player with hexproof or shroud (`tests/test_player_hexproof.py`, CR 702.11c, 702.18c): "You have hexproof." and "You have

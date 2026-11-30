@@ -546,6 +546,7 @@ from .families.life_and_damage import (  # noqa: F401
     RevealTopToHandDrain,
     RevealTopTradeLife,
     TargetControllerGainsLife,
+    ItsControllerDoes,
     TargetControllerGainsLifeEqualToPower,
     TargetGainLife,
     TargetLoseHalfLife,
@@ -2106,6 +2107,8 @@ _TEMPLATES: list[tuple[re.Pattern, Callable[[re.Match], Any]]] = [
     (re.compile(r"return target spell( you don't control)? to its owner's hand\.", re.I),
      lambda m: ReturnSpellToHand("spell you don't control" if m[1] else "spell")),
     (re.compile(r"its controller gains (\d+) life\.", re.I), lambda m: TargetControllerGainsLife(int(m[1]))),
+    (re.compile(r"its controller (loses|draws|mills|discards) ([^.]+)\.", re.I),  # Dream Fracture, Countersquall, Didn't Say Please
+     lambda m: _its_controller(m[1].lower(), m[2])),
     (re.compile(r"you may play an additional land this turn\.", re.I), lambda m: ExtraLandDrop()),
     (re.compile(r"your opponents can't cast (noncreature )?spells this turn\.", re.I), lambda m: OpponentsCantCast("noncreature" if m[1] else "")),
     (re.compile(rf"{_SELF} deals damage equal to (\d+) plus the number of ((?-i:[A-Z][a-z]+)|[a-z]+) cards in your graveyard to target "
@@ -3967,6 +3970,18 @@ def _merge_votes(effects: list) -> list | None:
     return merged
 
 
+_YOU_VERB = {"loses": "lose", "draws": "draw", "mills": "mill", "discards": "discard"}
+
+
+def _its_controller(verb: str, rest: str) -> "ItsControllerDoes | None":
+    """ "Its controller loses 2 life." read as "You lose 2 life.", done by the previous target's controller; only an effect without a
+    target of its own (CR 115.1: the sentence names no new target)."""
+    if re.search(r"\byou\b", rest, re.I):  # "Its controller loses 2 life and you gain 2 life.": "you" is the caster, not them
+        return None
+    inner = _parse([f"You {_YOU_VERB[verb]} {rest}."]) or _parse([f"{_YOU_VERB[verb].capitalize()} {rest}."])  # "Mill three cards."
+    return ItsControllerDoes(tuple(inner)) if inner and not any(target_kind(e) or binding(e) for e in inner) else None
+
+
 def _parse(sentences: list[str]) -> list | None:
     effects = []
     for sentence in sentences:
@@ -3984,6 +3999,8 @@ def _parse(sentences: list[str]) -> list | None:
             if not replaced:
                 return None
             effects[i] = KickedReplaces(tuple(replaced))
+        if isinstance(effect, ItsControllerDoes) and not (i and target_kind(effects[i - 1])):
+            return None  # "its controller" is the controller of the target just before (Fate Foretold's dying creature isn't one)
         if isinstance(effect, KickedInstead) and not (i and hasattr(effects[i - 1], effect.field)):
             return None  # "instead" has to change the effect just before it
         if isinstance(effect, KickedReplaces) and not i:
