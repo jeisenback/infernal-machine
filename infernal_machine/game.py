@@ -3922,6 +3922,12 @@ class Game:
         """Legal targets of `kind` for a spell or ability `caster` controls, as (label, object). `colors` are the
         colors of the source: a permanent with protection from one of them can't be chosen."""
         options: list[tuple[str, Any]] = []
+        if kind.endswith(" defending player controls"):  # Ancient Hellkite: the player its source is attacking (CR 506.2), none if it isn't
+            source = self._source_now()
+            attackers = (source, source.attached_to) if source is not None else ()  # Captain America's Shield: "equipped creature attacks"
+            defenders = {id(a.defender) for a in self.combat.attacks if a.attacker is not None and any(a.attacker is x for x in attackers)}
+            return [(label, target) for label, target in self.target_options(kind.removesuffix(" defending player controls"), caster, colors)
+                    if isinstance(target, Permanent) and id(self.controller_of(target)) in defenders]
         if m := re.fullmatch(r"spell with mana value at most your (\w+)s", kind):  # Spellstutter Sprite: X is how many Faeries you control
             kind = f"spell with mana value {self.count_yours(caster, m[1])} or less"
         if kind.startswith("spell or ") and kind not in STACK_TARGET_KINDS:  # Sink into Stupor: a spell or a permanent
