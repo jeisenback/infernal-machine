@@ -3965,7 +3965,7 @@ class Game:
         if kind in ("any", "player", "player or planeswalker") or kind.startswith("any non-"):
             options += [(f"Player: {s.name} (seat {s.index})", s) for s in self.live_seats()
                         if not self._player_untargetable(s, caster, colors)]
-        elif kind == "opponent":
+        elif kind in ("opponent", "opponent or planeswalker"):  # Ral, Storm Conduit: "target opponent or planeswalker" (and any planeswalker below)
             options += [(f"Player: {s.name} (seat {s.index})", s) for s in self.opponents(caster)
                         if not self._player_untargetable(s, caster, colors)]
         if (spell_filter := parse_filter(kind)) and re.search(r"spell( you control| you don't control)?( with mana value \d+( or less| or greater)?)?$", kind):  # "spell", "noncreature spell", "... spell you control", "spell with mana value 1"
