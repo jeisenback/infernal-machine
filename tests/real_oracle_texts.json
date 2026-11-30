@@ -9962,6 +9962,381 @@
    "colors": [
     "B"
    ]
+  },
+  {
+   "name": "Abandon Reason",
+   "mana_cost": "{2}{R}",
+   "type_line": "Instant",
+   "oracle_text": "Up to two target creatures each get +1/+0 and gain first strike until end of turn. (They deal combat damage before creatures without first strike.)\nMadness {1}{R} (If you discard this card, discard it into exile. When you do, cast it for its madness cost or put it into your graveyard.)",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Abandon the Post",
+   "mana_cost": "{1}{R}",
+   "type_line": "Sorcery",
+   "oracle_text": "Up to two target creatures can't block this turn.\nFlashback {3}{R} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Bane's Invoker",
+   "mana_cost": "{1}{W}",
+   "type_line": "Creature — Human Cleric",
+   "oracle_text": "Wind Walk — {8}: Up to two target creatures each get +2/+2 and gain flying until end of turn.",
+   "power": "2",
+   "toughness": "2",
+   "colors": [
+    "W"
+   ]
+  },
+  {
+   "name": "Burning Sun's Fury",
+   "mana_cost": "{1}{R}",
+   "type_line": "Instant",
+   "oracle_text": "Convoke (Your creatures can help cast this spell. Each creature you tap while casting this spell pays for {1} or one mana of that creature's color.)\nUp to two target creatures each get +2/+0 and gain haste until end of turn.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Coordinated Assault",
+   "mana_cost": "{R}",
+   "type_line": "Instant",
+   "oracle_text": "Up to two target creatures each get +1/+0 and gain first strike until end of turn. (They deal combat damage before creatures without first strike.)",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Cutthroat Maneuver",
+   "mana_cost": "{3}{B}",
+   "type_line": "Instant",
+   "oracle_text": "Up to two target creatures each get +1/+1 and gain lifelink until end of turn.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "B"
+   ]
+  },
+  {
+   "name": "Daring Discovery",
+   "mana_cost": "{4}{R}",
+   "type_line": "Sorcery",
+   "oracle_text": "Up to three target creatures can't block this turn.\nDiscover 4. (Exile cards from the top of your library until you exile a nonland card with mana value 4 or less. Cast it without paying its mana cost or put it into your hand. Put the rest on the bottom in a random order.)",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Dauntless Onslaught",
+   "mana_cost": "{2}{W}",
+   "type_line": "Instant",
+   "oracle_text": "Up to two target creatures each get +2/+2 until end of turn.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "W"
+   ]
+  },
+  {
+   "name": "Elspeth, Sun's Nemesis",
+   "mana_cost": "{2}{W}{W}",
+   "type_line": "Legendary Planeswalker — Elspeth",
+   "oracle_text": "−1: Up to two target creatures you control each get +2/+1 until end of turn.\n−2: Create two 1/1 white Human Soldier creature tokens.\n−3: You gain 5 life.\nEscape—{4}{W}{W}, Exile four other cards from your graveyard. (You may cast this card from your graveyard for its escape cost.)",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "W"
+   ]
+  },
+  {
+   "name": "Ghostform",
+   "mana_cost": "{1}{U}",
+   "type_line": "Sorcery",
+   "oracle_text": "Up to two target creatures can't be blocked this turn.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "U"
+   ]
+  },
+  {
+   "name": "Glarewielder",
+   "mana_cost": "{4}{R}",
+   "type_line": "Creature — Elemental Shaman",
+   "oracle_text": "Haste\nWhen this creature enters, up to two target creatures can't block this turn.\nEvoke {1}{R} (You may cast this spell for its evoke cost. If you do, it's sacrificed when it enters.)",
+   "power": "3",
+   "toughness": "1",
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Invigorated Rampage",
+   "mana_cost": "{1}{R}",
+   "type_line": "Instant",
+   "oracle_text": "Choose one —\n• Target creature gets +4/+0 and gains trample until end of turn.\n• Two target creatures each get +2/+0 and gain trample until end of turn.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Karfell Kennel-Master",
+   "mana_cost": "{4}{B}",
+   "type_line": "Creature — Zombie Berserker",
+   "oracle_text": "When this creature enters, up to two target creatures each get +1/+0 and gain indestructible until end of turn. (Damage and effects that say \"destroy\" don't destroy them.)",
+   "power": "4",
+   "toughness": "4",
+   "colors": [
+    "B"
+   ]
+  },
+  {
+   "name": "Markov Waltzer",
+   "mana_cost": "{2}{R}{W}",
+   "type_line": "Creature — Vampire",
+   "oracle_text": "Flying, haste\nAt the beginning of combat on your turn, up to two target creatures you control each get +1/+0 until end of turn.",
+   "power": "1",
+   "toughness": "3",
+   "colors": [
+    "R",
+    "W"
+   ]
+  },
+  {
+   "name": "Markov Warlord",
+   "mana_cost": "{5}{R}",
+   "type_line": "Creature — Vampire Warrior",
+   "oracle_text": "Haste (This creature can attack and {T} as soon as it comes under your control.)\nWhen this creature enters, up to two target creatures can't block this turn.",
+   "power": "4",
+   "toughness": "4",
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Mischief and Mayhem",
+   "mana_cost": "{4}{G}",
+   "type_line": "Sorcery",
+   "oracle_text": "Up to two target creatures each get +4/+4 until end of turn.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "G"
+   ]
+  },
+  {
+   "name": "Nahiri's Stoneblades",
+   "mana_cost": "{1}{R}",
+   "type_line": "Instant",
+   "oracle_text": "Up to two target creatures each get +2/+0 until end of turn.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Nefashu",
+   "mana_cost": "{4}{B}{B}",
+   "type_line": "Creature — Zombie Mutant",
+   "oracle_text": "Whenever this creature attacks, up to five target creatures each get -1/-1 until end of turn.",
+   "power": "5",
+   "toughness": "3",
+   "colors": [
+    "B"
+   ]
+  },
+  {
+   "name": "Nightbird's Clutches",
+   "mana_cost": "{1}{R}",
+   "type_line": "Sorcery",
+   "oracle_text": "Up to two target creatures can't block this turn.\nFlashback {3}{R} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Panic Attack",
+   "mana_cost": "{2}{R}",
+   "type_line": "Sorcery",
+   "oracle_text": "Up to three target creatures can't block this turn.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Press the Advantage",
+   "mana_cost": "{2}{G}{G}",
+   "type_line": "Instant",
+   "oracle_text": "Up to two target creatures each get +2/+2 and gain trample until end of turn.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "G"
+   ]
+  },
+  {
+   "name": "Quickbeam, Upstart Ent",
+   "mana_cost": "{4}{G}{G}",
+   "type_line": "Legendary Creature — Treefolk",
+   "oracle_text": "Whenever Quickbeam or another Treefolk you control enters, up to two target creatures each get +2/+2 and gain trample until end of turn.",
+   "power": "5",
+   "toughness": "6",
+   "colors": [
+    "G"
+   ]
+  },
+  {
+   "name": "Rally the Monastery",
+   "mana_cost": "{3}{W}",
+   "type_line": "Instant",
+   "oracle_text": "This spell costs {2} less to cast if you've cast another spell this turn.\nChoose one —\n• Create two 1/1 white Monk creature tokens with prowess.\n• Up to two target creatures you control each get +2/+2 until end of turn.\n• Destroy target creature with power 4 or greater.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "W"
+   ]
+  },
+  {
+   "name": "Second Breakfast",
+   "mana_cost": "{2}{W}",
+   "type_line": "Instant",
+   "oracle_text": "Up to two target creatures each get +2/+1 until end of turn. Create a Food token. (It's an artifact with \"{2}, {T}, Sacrifice this token: You gain 3 life.\")",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "W"
+   ]
+  },
+  {
+   "name": "Seismic Shift",
+   "mana_cost": "{3}{R}",
+   "type_line": "Sorcery",
+   "oracle_text": "Destroy target land. Up to two target creatures can't block this turn.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Seize Opportunity",
+   "mana_cost": "{2}{R}",
+   "type_line": "Instant",
+   "oracle_text": "Choose one —\n• Exile the top two cards of your library. Until the end of your next turn, you may play those cards.\n• Up to two target creatures each get +2/+1 until end of turn.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Sick and Tired",
+   "mana_cost": "{2}{B}",
+   "type_line": "Instant",
+   "oracle_text": "Two target creatures each get -1/-1 until end of turn.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "B"
+   ]
+  },
+  {
+   "name": "Symbiosis",
+   "mana_cost": "{1}{G}",
+   "type_line": "Instant",
+   "oracle_text": "Two target creatures each get +2/+2 until end of turn.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "G"
+   ]
+  },
+  {
+   "name": "Tandem Tactics",
+   "mana_cost": "{1}{W}",
+   "type_line": "Instant",
+   "oracle_text": "Up to two target creatures each get +1/+2 until end of turn. You gain 2 life.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "W"
+   ]
+  },
+  {
+   "name": "Twigwalker",
+   "mana_cost": "{2}{G}",
+   "type_line": "Creature — Insect",
+   "oracle_text": "{1}{G}, Sacrifice this creature: Two target creatures each get +2/+2 until end of turn.",
+   "power": "2",
+   "toughness": "2",
+   "colors": [
+    "G"
+   ]
+  },
+  {
+   "name": "Unearthly Blizzard",
+   "mana_cost": "{2}{R}",
+   "type_line": "Sorcery — Arcane",
+   "oracle_text": "Up to three target creatures can't block this turn.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Wind Sail",
+   "mana_cost": "{1}{U}",
+   "type_line": "Sorcery",
+   "oracle_text": "One or two target creatures gain flying until end of turn.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "U"
+   ]
+  },
+  {
+   "name": "Windborne Charge",
+   "mana_cost": "{2}{W}{W}",
+   "type_line": "Sorcery",
+   "oracle_text": "Two target creatures you control each get +2/+2 and gain flying until end of turn.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "W"
+   ]
+  },
+  {
+   "name": "You Come to the Gnoll Camp",
+   "mana_cost": "{1}{R}",
+   "type_line": "Instant",
+   "oracle_text": "Choose one —\n• Intimidate Them — Up to two target creatures can't block this turn.\n• Fend Them Off — Target creature gets +3/+1 until end of turn.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "R"
+   ]
   }
  ],
  "undercity": "You can't enter this dungeon unless you \"venture into Undercity.\"\nSecret Entrance — Search your library for a basic land card, reveal it, put it into your hand, then shuffle. (Leads to: Forge, Lost Well)\nForge — Put two +1/+1 counters on target creature. (Leads to: Trap!, Arena)\nLost Well — Scry 2. (Leads to: Arena, Stash)\nTrap! — Target player loses 5 life. (Leads to: Archives)\nArena — Goad target creature. (Leads to: Archives, Catacombs)\nStash — Create a Treasure token. (Leads to: Catacombs)\nArchives — Draw a card. (Leads to: Throne of the Dead Three)\nCatacombs — Create a 4/1 black Skeleton creature token with menace. (Leads to: Throne of the Dead Three)\nThrone of the Dead Three — Reveal the top ten cards of your library. Put a creature card from among them onto the battlefield with three +1/+1 counters on it. It gains hexproof until your next turn. Then shuffle.",
