@@ -1746,6 +1746,11 @@ The `effects` package reads an instant's or sorcery's rules text one sentence at
     Party): `ItsControllerDoes` reads the rest as "you ..." and has the previous target's controller do it, a spell's or a permanent's
     (the last one, if it has left the battlefield). A rest with "you" in it, and the sentence without a target before it (Fate
     Foretold), are not read (`tests/test_its_controller.py`).
+  - The sentences after "Return target creature card from your graveyard to the battlefield." fold into the return (`Follow` rows):
+    "It gains haste." / "That creature gains haste.", "Exile it at the beginning of the next end step." or "... sacrifice it", "If it
+    would leave the battlefield, exile it instead of putting it anywhere else." (the replacement unearth has, CR 702.84a) and Liliana,
+    Death's Majesty's "That creature is a black Zombie in addition to its other colors and types." (Whip of Erebos, Apprentice
+    Necromancer, Goryo's Vengeance, Footsteps of the Goryo; `tests/test_reanimation_riders.py`).
   - "Any number of target nonland permanents you control phase out." (Clever Concealment) is Guardian of Faith's `PhaseOut` with a wider
     target and without "other" (`tests/test_phase_out_permanents.py`, CR 702.26).
   - A player with hexproof or shroud (`tests/test_player_hexproof.py`, CR 702.11c, 702.18c): "You have hexproof." and "You have
