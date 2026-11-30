@@ -534,6 +534,26 @@ class PunishPerCounter:
 
 
 @dataclass(frozen=True)
+class ItsControllerDoes:
+    """Dream Fracture: "Counter target spell. Its controller draws a card."; Countersquall, Clutch of the Undercity: "Its controller loses
+    2 life."; Didn't Say Please: "Its controller mills three cards.": the sentence read as "you ..." (`inner`), done by the controller of
+    the previous effect's target (a spell's controller, or the permanent's controller as it left the battlefield)."""
+    inner: tuple
+    binds = PREVIOUS_TARGET
+
+    def resolve(self, game: Game, controller: Seat, target: Any) -> None:
+        if target is None:
+            return
+        if hasattr(target, "last_controller"):  # a permanent, which may have left the battlefield already (Condemn)
+            who = game.controller_of(target) or target.last_controller
+        else:  # a spell on the stack
+            who = getattr(target, "controller", None)
+        if who is not None and not who.lost:
+            for effect in self.inner:
+                effect.resolve(game, who, None)
+
+
+@dataclass(frozen=True)
 class TargetControllerGainsLife:
     """Nature's Claim: "Its controller gains 4 life." """
     amount: int

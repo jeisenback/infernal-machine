@@ -143,6 +143,7 @@ from .outcomes import (  # noqa: F401
     Flicker,
     GainControl,
     GainLife,
+    ItsControllerDoes,
     GiveBack,
     Goad,
     GoadAll,
