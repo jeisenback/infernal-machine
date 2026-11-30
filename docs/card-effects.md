@@ -1737,6 +1737,9 @@ The `effects` package reads an instant's or sorcery's rules text one sentence at
     parser's `_PERMANENT_KIND` now does (`tests/test_target_kinds_flying.py`). 59 cards whose only gap these were are fully playable.
   - Target kinds "noncreature artifact" (Crush), "artifact creature" (Pia Nalaar) and "noncreature permanent" (Bramblecrush, Primal
     Command), read by `_PERMANENT_KIND` (`tests/test_target_kinds_artifacts.py`). 24 cards whose only gap these were are fully playable.
+  - A target "... defending player controls" (Master of Diversion, Kogla, Captain America's Shield's "Whenever equipped creature
+    attacks"): `Game.target_options` keeps only the permanents of the player the source, or the creature it is attached to, attacks;
+    out of combat there is none (`tests/test_defending_player_target.py`, CR 506.2).
   - "Any number of target nonland permanents you control phase out." (Clever Concealment) is Guardian of Faith's `PhaseOut` with a wider
     target and without "other" (`tests/test_phase_out_permanents.py`, CR 702.26).
   - A player with hexproof or shroud (`tests/test_player_hexproof.py`, CR 702.11c, 702.18c): "You have hexproof." and "You have

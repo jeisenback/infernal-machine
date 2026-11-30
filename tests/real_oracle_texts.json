@@ -9762,6 +9762,48 @@
    "colors": [
     "G"
    ]
+  },
+  {
+   "name": "Master of Diversion",
+   "mana_cost": "{2}{W}",
+   "type_line": "Creature — Human Scout",
+   "oracle_text": "Whenever this creature attacks, tap target creature defending player controls.",
+   "power": "2",
+   "toughness": "2",
+   "colors": [
+    "W"
+   ]
+  },
+  {
+   "name": "Captain America's Shield",
+   "mana_cost": "{2}",
+   "type_line": "Legendary Artifact — Equipment",
+   "oracle_text": "Indestructible\nEquipped creature gets +0/+8 and has vigilance.\nWhenever equipped creature attacks, tap target creature defending player controls.\nEquip {2}",
+   "power": null,
+   "toughness": null,
+   "colors": []
+  },
+  {
+   "name": "Kogla, the Titan Ape",
+   "mana_cost": "{3}{G}{G}{G}",
+   "type_line": "Legendary Creature — Ape",
+   "oracle_text": "When Kogla enters, it fights up to one target creature you don't control.\nWhenever Kogla attacks, destroy target artifact or enchantment defending player controls.\n{1}{G}: Return target Human you control to its owner's hand. Kogla gains indestructible until end of turn.",
+   "power": "7",
+   "toughness": "6",
+   "colors": [
+    "G"
+   ]
+  },
+  {
+   "name": "Colossal Whale",
+   "mana_cost": "{5}{U}{U}",
+   "type_line": "Creature — Whale",
+   "oracle_text": "Islandwalk (This creature can't be blocked as long as defending player controls an Island.)\nWhenever this creature attacks, you may exile target creature defending player controls until this creature leaves the battlefield. (That creature returns under its owner's control.)",
+   "power": "5",
+   "toughness": "5",
+   "colors": [
+    "U"
+   ]
   }
  ],
  "undercity": "You can't enter this dungeon unless you \"venture into Undercity.\"\nSecret Entrance — Search your library for a basic land card, reveal it, put it into your hand, then shuffle. (Leads to: Forge, Lost Well)\nForge — Put two +1/+1 counters on target creature. (Leads to: Trap!, Arena)\nLost Well — Scry 2. (Leads to: Arena, Stash)\nTrap! — Target player loses 5 life. (Leads to: Archives)\nArena — Goad target creature. (Leads to: Archives, Catacombs)\nStash — Create a Treasure token. (Leads to: Catacombs)\nArchives — Draw a card. (Leads to: Throne of the Dead Three)\nCatacombs — Create a 4/1 black Skeleton creature token with menace. (Leads to: Throne of the Dead Three)\nThrone of the Dead Three — Reveal the top ten cards of your library. Put a creature card from among them onto the battlefield with three +1/+1 counters on it. It gains hexproof until your next turn. Then shuffle.",
