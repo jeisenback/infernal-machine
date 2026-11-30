@@ -2050,8 +2050,9 @@ _TEMPLATES: list[tuple[re.Pattern, Callable[[re.Match], Any]]] = [
                 Damage(_count(m[1]), "creature or planeswalker", optional_target=True, distinct=True)]),
     (re.compile(rf"{_SELF} deals (\d+) damage to target (creature you don't control) and (\d+) damage to target (creature you control)\.", re.I),
      lambda m: [Damage(int(m[1]), m[2].lower()), Damage(int(m[3]), m[4].lower())]),  # Reckless Rage: two targets, two amounts
-    (re.compile(rf"{_SELF} deals (\d+) damage divided as you choose among any number of targets\.", re.I),
-     lambda m: [Damage(1, "any", optional_target=n > 0) for n in range(int(m[1]))]),  # a point at a time
+    (re.compile(rf"{_SELF} deals (\d+) damage divided as you choose among (one or two|one, two, or three|any number of|up to \w+) "
+                r"(targets|target (?:creatures and/or planeswalkers|creatures|attacking or blocking creatures|creatures with flying)"
+                r"(?: your opponents control)?)\.", re.I), lambda m: _divided_damage(int(m[1]), m[2].lower(), m[3].lower())),
     (re.compile(rf"tap (two|three) target {_PLURAL_KIND}\.", re.I),
      lambda m: [Tap(_PLURAL_KINDS[m[2].lower()] + _suffix(m[3]), distinct=n > 0) for n in range(_number(m[1]))]),
     (re.compile(rf"destroy (another )?target {_PERMANENT_KIND}\.", re.I), lambda m: Destroy(m[2].lower(), bool(m[1]))),
@@ -3699,6 +3700,22 @@ _TEMPLATES: list[tuple[re.Pattern, Callable[[re.Match], Any]]] = [
     (re.compile(r"(up to |one or )?(two|three|four|five) target creatures( you control| you don't control| your opponents control)? "
                 r"(?:each )?(get|gain|can't) (.+)\.", re.I), lambda m: _each_target(m)),
 ]
+
+
+_DIVIDED_KINDS = {"targets": "any", "target creatures": "creature", "target creatures and/or planeswalkers": "creature or planeswalker",
+                  "target attacking or blocking creatures": "attacking or blocking creature", "target creatures with flying": "creature with flying",
+                  "target creatures your opponents control": "creature an opponent controls",
+                  "target creatures and/or planeswalkers your opponents control": "creature or planeswalker an opponent controls"}
+
+
+def _divided_damage(amount: int, among: str, kind: str) -> list | None:
+    """ "Magic Missile deals 3 damage divided as you choose among one, two, or three targets.": a point at a time, each to a target
+    (the first required unless it is "up to", the others optional, the same target allowed again), so each target chosen is dealt at least 1 (CR 601.2d).
+    Read only when the points can't come to more targets than allowed (Electrolyze's 2 among one or two, not 4 among two)."""
+    most = {"one or two": 2, "one, two, or three": 3, "any number of": amount}.get(among) or _number(among.removeprefix("up to "))
+    if not most or amount > most or kind not in _DIVIDED_KINDS:
+        return None
+    return [Damage(1, _DIVIDED_KINDS[kind], optional_target=n > 0 or among.startswith("up to")) for n in range(amount)]
 
 
 _SINGULAR = {"get": "gets", "gain": "gains", "can't": "can't"}

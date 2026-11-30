@@ -10337,6 +10337,252 @@
    "colors": [
     "R"
    ]
+  },
+  {
+   "name": "Aerial Volley",
+   "mana_cost": "{G}",
+   "type_line": "Instant",
+   "oracle_text": "Aerial Volley deals 3 damage divided as you choose among one, two, or three target creatures with flying.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "G"
+   ]
+  },
+  {
+   "name": "Arc Lightning",
+   "mana_cost": "{2}{R}",
+   "type_line": "Sorcery",
+   "oracle_text": "Arc Lightning deals 3 damage divided as you choose among one, two, or three targets.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Arc Mage",
+   "mana_cost": "{2}{R}",
+   "type_line": "Creature — Human Spellshaper",
+   "oracle_text": "{2}{R}, {T}, Discard a card: This creature deals 2 damage divided as you choose among one or two targets.",
+   "power": "2",
+   "toughness": "2",
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Chandra's Pyrohelix",
+   "mana_cost": "{1}{R}",
+   "type_line": "Instant",
+   "oracle_text": "Chandra's Pyrohelix deals 2 damage divided as you choose among one or two targets.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Deft Dismissal",
+   "mana_cost": "{3}{W}",
+   "type_line": "Instant",
+   "oracle_text": "Deft Dismissal deals 3 damage divided as you choose among one, two, or three target attacking or blocking creatures.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "W"
+   ]
+  },
+  {
+   "name": "Dragonlord Atarka",
+   "mana_cost": "{5}{R}{G}",
+   "type_line": "Legendary Creature — Elder Dragon",
+   "oracle_text": "Flying, trample\nWhen Dragonlord Atarka enters, it deals 5 damage divided as you choose among any number of target creatures and/or planeswalkers your opponents control.",
+   "power": "8",
+   "toughness": "8",
+   "colors": [
+    "G",
+    "R"
+   ]
+  },
+  {
+   "name": "Electrolyze",
+   "mana_cost": "{1}{U}{R}",
+   "type_line": "Instant",
+   "oracle_text": "Electrolyze deals 2 damage divided as you choose among one or two targets.\nDraw a card.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "R",
+    "U"
+   ]
+  },
+  {
+   "name": "Fire at Will",
+   "mana_cost": "{R/W}{R/W}{R/W}",
+   "type_line": "Instant",
+   "oracle_text": "Fire at Will deals 3 damage divided as you choose among one, two, or three target attacking or blocking creatures.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "R",
+    "W"
+   ]
+  },
+  {
+   "name": "Flames of the Firebrand",
+   "mana_cost": "{2}{R}",
+   "type_line": "Sorcery",
+   "oracle_text": "Flames of the Firebrand deals 3 damage divided as you choose among one, two, or three targets.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Forked Bolt",
+   "mana_cost": "{R}",
+   "type_line": "Sorcery",
+   "oracle_text": "Forked Bolt deals 2 damage divided as you choose among one or two targets.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Fury",
+   "mana_cost": "{3}{R}{R}",
+   "type_line": "Creature — Elemental Incarnation",
+   "oracle_text": "Double strike\nWhen this creature enters, it deals 4 damage divided as you choose among any number of target creatures and/or planeswalkers.\nEvoke—Exile a red card from your hand.",
+   "power": "3",
+   "toughness": "3",
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Gang of Devils",
+   "mana_cost": "{5}{R}",
+   "type_line": "Creature — Devil",
+   "oracle_text": "When this creature dies, it deals 3 damage divided as you choose among one, two, or three targets.",
+   "power": "3",
+   "toughness": "3",
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Inferno Titan",
+   "mana_cost": "{4}{R}{R}",
+   "type_line": "Creature — Giant",
+   "oracle_text": "{R}: This creature gets +1/+0 until end of turn.\nWhenever this creature enters or attacks, it deals 3 damage divided as you choose among one, two, or three targets.",
+   "power": "6",
+   "toughness": "6",
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Iron Fist, Hero for Hire",
+   "mana_cost": "{1}{R}",
+   "type_line": "Legendary Creature — Human Mercenary Hero",
+   "oracle_text": "Trample\nProwess (Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn.)\nPower-up — {7}{R}: Iron Fist deals 5 damage divided as you choose among up to five targets. Put five +1/+1 counters on Iron Fist. (Activate each power-up ability only once. Reduce the cost by his mana cost if he entered this turn.)",
+   "power": "2",
+   "toughness": "2",
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Magic Missile",
+   "mana_cost": "{1}{R}{R}",
+   "type_line": "Sorcery",
+   "oracle_text": "This spell can't be countered.\nMagic Missile deals 3 damage divided as you choose among one, two, or three targets.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Mogg Mob",
+   "mana_cost": "{R}{R}{R}",
+   "type_line": "Creature — Goblin",
+   "oracle_text": "Sacrifice this creature: It deals 3 damage divided as you choose among one, two, or three targets.",
+   "power": "3",
+   "toughness": "3",
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Pyrokinesis",
+   "mana_cost": "{4}{R}{R}",
+   "type_line": "Instant",
+   "oracle_text": "You may exile a red card from your hand rather than pay this spell's mana cost.\nPyrokinesis deals 4 damage divided as you choose among any number of target creatures.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Ral, Caller of Storms",
+   "mana_cost": "{4}{U}{R}",
+   "type_line": "Legendary Planeswalker — Ral",
+   "oracle_text": "+1: Draw a card.\n−2: Ral deals 3 damage divided as you choose among one, two, or three targets.\n−7: Draw seven cards. Ral deals 7 damage to each creature your opponents control.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "R",
+    "U"
+   ]
+  },
+  {
+   "name": "Roil's Retribution",
+   "mana_cost": "{3}{W}{W}",
+   "type_line": "Instant",
+   "oracle_text": "Roil's Retribution deals 5 damage divided as you choose among any number of target attacking or blocking creatures.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "W"
+   ]
+  },
+  {
+   "name": "Skirk Volcanist",
+   "mana_cost": "{3}{R}",
+   "type_line": "Creature — Goblin",
+   "oracle_text": "Morph—Sacrifice two Mountains. (You may cast this card face down as a 2/2 creature for {3}. Turn it face up any time for its morph cost.)\nWhen this creature is turned face up, it deals 3 damage divided as you choose among one, two, or three target creatures.",
+   "power": "3",
+   "toughness": "1",
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Spreading Flames",
+   "mana_cost": "{6}{R}",
+   "type_line": "Instant",
+   "oracle_text": "Spreading Flames deals 6 damage divided as you choose among any number of target creatures.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Twin Bolt",
+   "mana_cost": "{1}{R}",
+   "type_line": "Instant",
+   "oracle_text": "Twin Bolt deals 2 damage divided as you choose among one or two targets.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "R"
+   ]
   }
  ],
  "undercity": "You can't enter this dungeon unless you \"venture into Undercity.\"\nSecret Entrance — Search your library for a basic land card, reveal it, put it into your hand, then shuffle. (Leads to: Forge, Lost Well)\nForge — Put two +1/+1 counters on target creature. (Leads to: Trap!, Arena)\nLost Well — Scry 2. (Leads to: Arena, Stash)\nTrap! — Target player loses 5 life. (Leads to: Archives)\nArena — Goad target creature. (Leads to: Archives, Catacombs)\nStash — Create a Treasure token. (Leads to: Catacombs)\nArchives — Draw a card. (Leads to: Throne of the Dead Three)\nCatacombs — Create a 4/1 black Skeleton creature token with menace. (Leads to: Throne of the Dead Three)\nThrone of the Dead Three — Reveal the top ten cards of your library. Put a creature card from among them onto the battlefield with three +1/+1 counters on it. It gains hexproof until your next turn. Then shuffle.",
@@ -10438,6 +10684,17 @@
    "toughness": null,
    "colors": [
     "U"
+   ]
+  },
+  {
+   "name": "Forked Lightning",
+   "mana_cost": "{3}{R}",
+   "type_line": "Sorcery",
+   "oracle_text": "Forked Lightning deals 4 damage divided as you choose among one, two, or three target creatures.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "R"
    ]
   }
  ]
