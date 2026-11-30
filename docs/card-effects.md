@@ -1755,6 +1755,11 @@ The `effects` package reads an instant's or sorcery's rules text one sentence at
     Blizzard, Nefashu, Quickbeam, Upstart Ent): the sentence with one target ("Target creature gets ..."), once for each target, every
     one after the first a different creature (CR 115.3); with "up to" each may be left out. Last in `_TEMPLATES`, so a reading of the
     whole sentence wins (`tests/test_each_of_targets.py`). 35 cards whose only gap it was are fully playable.
+  - Damage "divided as you choose among one or two / one, two, or three / any number of / up to N targets" or "target creatures
+    [and/or planeswalkers] [your opponents control]", "target attacking or blocking creatures", "target creatures with flying"
+    (Magic Missile, Electrolyze, Fury, Inferno Titan, Dragonlord Atarka): Magma Opus's reading, a point at a time to a target, the
+    same target allowed again, so each target chosen is dealt at least 1 (CR 601.2d). Read only when the points can't come to more
+    targets than allowed: Forked Lightning's 4 among one, two, or three stays a gap (`tests/test_divided_damage.py`).
   - "Any number of target nonland permanents you control phase out." (Clever Concealment) is Guardian of Faith's `PhaseOut` with a wider
     target and without "other" (`tests/test_phase_out_permanents.py`, CR 702.26).
   - A player with hexproof or shroud (`tests/test_player_hexproof.py`, CR 702.11c, 702.18c): "You have hexproof." and "You have
