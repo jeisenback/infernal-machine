@@ -29,6 +29,7 @@ from tests.test_game import ScriptedPlayer  # noqa: E402
 
 BIRD = Card(name="Bird", mana_cost="{1}", cmc=1.0, type_line="Creature \u2014 Bird", oracle_text="Flying", power="1", toughness="1")  # something
 # with flying to aim at (Plummet: "Destroy target creature with flying.")
+RELIC = Card(name="Their Relic", mana_cost="{1}", cmc=1.0, type_line="Artifact")  # a noncreature artifact (Crush)
 
 def run_stack(game: Game) -> None:
     """Resolve everything on the stack, with the state-based actions between resolutions that a real priority round has (CR 704.3): a creature
@@ -60,7 +61,7 @@ def table(card: Card) -> tuple[Game, object]:
         seat.hand, seat.command_zone = [], []
     mine, theirs = game.seats
     mine.battlefield = [Permanent(RAINBOW) for _ in range(12)] + [Permanent(BEAR, sick=False)]
-    theirs.battlefield = [Permanent(OGRE), Permanent(BEAR), Permanent(BIRD)]
+    theirs.battlefield = [Permanent(OGRE), Permanent(BEAR), Permanent(BIRD), Permanent(RELIC)]
     mine.hand = [card, FOREST]
     mine.graveyard, theirs.graveyard = [BEAR], [OGRE]
     return game, mine
