@@ -1740,6 +1740,8 @@ The `effects` package reads an instant's or sorcery's rules text one sentence at
   - A target "... defending player controls" (Master of Diversion, Kogla, Captain America's Shield's "Whenever equipped creature
     attacks"): `Game.target_options` keeps only the permanents of the player the source, or the creature it is attached to, attacks;
     out of combat there is none (`tests/test_defending_player_target.py`, CR 506.2).
+  - Damage to "target opponent or planeswalker" (Searing Flesh, Ral, Storm Conduit, Jeskai Charm): a `_DAMAGE_KIND`, offered each opponent
+    and each planeswalker, not the caster (`tests/test_opponent_or_planeswalker.py`). 21 cards whose only gap it was are fully playable.
   - "Any number of target nonland permanents you control phase out." (Clever Concealment) is Guardian of Faith's `PhaseOut` with a wider
     target and without "other" (`tests/test_phase_out_permanents.py`, CR 702.26).
   - A player with hexproof or shroud (`tests/test_player_hexproof.py`, CR 702.11c, 702.18c): "You have hexproof." and "You have

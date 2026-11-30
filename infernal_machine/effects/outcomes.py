@@ -1885,7 +1885,7 @@ def _up_to(cls: type, m: re.Match, **fixed: Any) -> list:
 
 _DAMAGE_KIND = (r"(any target|target attacking or blocking creature|target (?:tapped )?creature an opponent controls|target creature you don't control|target creature or planeswalker an opponent controls|target creature with(?:out)? flying"
                 r"|target creature|target player|target opponent|target creature or planeswalker"
-                r"|target player or planeswalker)")
+                r"|target player or planeswalker|target opponent or planeswalker)")
 
 
 _RETURN_UP_TO_POWER = re.compile(r"return target nonland permanent card with mana value X or less from your graveyard to the "
