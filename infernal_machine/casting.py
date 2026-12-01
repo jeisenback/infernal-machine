@@ -936,6 +936,8 @@ class Caster:
                        and not (getattr(effect, "same_controller", False) and targets
                                 and self.game.controller_of(o[1]) is not self.game.controller_of(targets[-1]))
                        and not (getattr(effect, "distinct", False) and i in taken)
+                       and not (getattr(effect, "same_graveyard", False) and isinstance(o[1], g.GraveyardTarget)  # "from a single graveyard"
+                                and any(isinstance(t, g.GraveyardTarget) and t.seat is not o[1].seat for t in targets))
                        and not (getattr(effect, "not_chosen", False) and any(o[1] is t for t in targets))]
             if getattr(effect, "optional_target", False):  # "up to one target": it can be left out
                 options.append((-1, (g.NO_TARGET, None)))
