@@ -1780,6 +1780,10 @@ The `effects` package reads an instant's or sorcery's rules text one sentence at
     subject event), with the conditions "it had counters on it" and "CARDNAME has counters on it"; "put those counters on CARDNAME"
     (`PutSubjectCountersOnSource`, put, not moved: CR 122.6) and "move all counters from CARDNAME onto target creature"
     (`MoveAllCountersFromSource`; `tests/test_ozolith.py`).
+  - Arena of Glory, Generator Servant: "If any of that mana is spent on a creature spell, it gains haste until end of turn." is a
+    `ManaSpentTrigger` (`haste`): the creature spell is marked as it is cast and gains haste as it enters. A filter mana ability may
+    "Exert this land" (`mana_exerts`): it doesn't untap during its controller's next untap step (CR 701.39;
+    `tests/test_arena_of_glory.py`). (Hall of the Bandit Lord's "{T}, Pay 3 life: Add {C}." with the rider is not read yet.)
   - "Any number of target nonland permanents you control phase out." (Clever Concealment) is Guardian of Faith's `PhaseOut` with a wider
     target and without "other" (`tests/test_phase_out_permanents.py`, CR 702.26).
   - A player with hexproof or shroud (`tests/test_player_hexproof.py`, CR 702.11c, 702.18c): "You have hexproof." and "You have

@@ -533,6 +533,7 @@ from .mana import (  # noqa: F401
     mana_of_imprinted,
     mana_pain,
     mana_skips_untap,
+    mana_exerts,
     mana_bonus,
     counter_any_color,
     mana_by_amount,

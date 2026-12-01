@@ -267,6 +267,9 @@ class Caster:
                 if trigger.counters:  # Opal Palace: it enters with more counters
                     item.rider_counters += 1
                     continue
+                if trigger.haste:  # Arena of Glory: the creature gains haste as it enters
+                    item.rider_haste = True
+                    continue
                 if trigger.copy:  # Pyromancer's Goggles: a trigger above the spell copies it, with new targets
                     ability = TriggeredAbility("cast", (CopyTriggeringSpell(new_targets=True),), False, "Copy that spell")
                     self.game.stack.append(g.StackItem(source.card, seat, list(ability.effects), [], ability, source, carried=item))
