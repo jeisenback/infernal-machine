@@ -1784,6 +1784,9 @@ The `effects` package reads an instant's or sorcery's rules text one sentence at
     `ManaSpentTrigger` (`haste`): the creature spell is marked as it is cast and gains haste as it enters. A filter mana ability may
     "Exert this land" (`mana_exerts`): it doesn't untap during its controller's next untap step (CR 701.39;
     `tests/test_arena_of_glory.py`). (Hall of the Bandit Lord's "{T}, Pay 3 life: Add {C}." with the rider is not read yet.)
+  - Underworld Breach: "Each nonland card in your graveyard has escape. The escape cost is equal to the card's mana cost plus exile three
+    other cards from your graveyard." (`grants_escape`): `Game.graveyard_casts_for` adds an Escape cast for the card's mana cost while
+    its controller has the Breach (CR 702.138; `tests/test_underworld_breach.py`).
   - "Any number of target nonland permanents you control phase out." (Clever Concealment) is Guardian of Faith's `PhaseOut` with a wider
     target and without "other" (`tests/test_phase_out_permanents.py`, CR 702.26).
   - A player with hexproof or shroud (`tests/test_player_hexproof.py`, CR 702.11c, 702.18c): "You have hexproof." and "You have
