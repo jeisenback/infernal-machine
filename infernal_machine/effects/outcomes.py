@@ -240,6 +240,8 @@ from .families.counters import (  # noqa: F401
     MOVE_COUNTERS_PROMPT,
     MoveCountersFrom,
     MoveCountersOnto,
+    MoveAllCountersFromSource,
+    PutSubjectCountersOnSource,
     MoveCounterFromSourceOntoSubject,
     MoveCountersToOthers,
     OpponentsLoseCounters,
@@ -2859,6 +2861,8 @@ _TEMPLATES: list[tuple[re.Pattern, Callable[[re.Match], Any]]] = [
      lambda m: KindsGainUntilEndOfTurn(f"{_singular(m[1])} or {_singular(m[2])}", _keyword_list(m[3]))),
     (re.compile(r"Auras, Equipment, and modified creatures you control gain hexproof until end of turn\.", re.I),
      lambda m: ModifiedGainHexproof()),
+    (re.compile(rf"put those counters on {_SELF}\.", re.I), lambda m: PutSubjectCountersOnSource()),  # The Ozolith
+    (re.compile(rf"move all counters from {_SELF} onto target creature\.", re.I), lambda m: MoveAllCountersFromSource()),  # The Ozolith
     (re.compile(r"move all counters from target (nonland permanent you control) onto another target (nonland permanent you control)\.",
                 re.I), lambda m: [MoveCountersFrom(m[1].lower()), MoveCountersOnto(None, None, m[2].lower())]),
     (re.compile(r"remove all counters from target (nonland permanent you control)\. Draw a card for each counter removed this "
@@ -4235,6 +4239,8 @@ _CONDITIONS = [
     (re.compile(r"that player didn't cast an? ([a-z]+) spell this turn"), lambda m: Condition("player_cast_none", what=m[1])),
     (re.compile(rf"that player has {_N_FIXED} or fewer cards in hand"), lambda m: Condition("player_hand_at_most", _number(m[1]))),
     (re.compile(rf"(?:{_SELF}) has no {_COUNTER} on it"), lambda m: Condition("source_no_counters", what=_counter_name(m[1]))),
+    (re.compile(rf"(?:{_SELF}) has counters on it"), lambda m: Condition("source_any_counters")),  # The Ozolith
+    (re.compile(r"it had counters on it"), lambda m: Condition("subject_had_counters")),  # The Ozolith: the creature that left
     (re.compile(rf"(?:(?:it|{_SELF}) has|there are) {_N_FIXED} or more {_COUNTER} on (?:it|{_SELF})"),  # Primal Amulet: "there are"
      lambda m: Condition("source_counters_at_least", _number(m[1]), _counter_name(m[2]))),
     (re.compile(r"you're the monarch"), lambda m: Condition("monarch")),

@@ -1776,6 +1776,10 @@ The `effects` package reads an instant's or sorcery's rules text one sentence at
   - Bolas's Citadel: the top-of-library permission's "If you cast a spell this way, pay life equal to its mana value rather than pay its
     mana cost." (`TopOfLibrary.pay_life`): the spell is cast with that life as an alternative cost (CR 118.9), offered only to a player with
     that much life (CR 119.4); "Sacrifice ten nonland permanents" is an activation cost (`tests/test_bolas_citadel.py`).
+  - The Ozolith: "Whenever a creature you control leaves the battlefield" now lets "it" be the creature that left (`permanent_leaves` is a
+    subject event), with the conditions "it had counters on it" and "CARDNAME has counters on it"; "put those counters on CARDNAME"
+    (`PutSubjectCountersOnSource`, put, not moved: CR 122.6) and "move all counters from CARDNAME onto target creature"
+    (`MoveAllCountersFromSource`; `tests/test_ozolith.py`).
   - "Any number of target nonland permanents you control phase out." (Clever Concealment) is Guardian of Faith's `PhaseOut` with a wider
     target and without "other" (`tests/test_phase_out_permanents.py`, CR 702.26).
   - A player with hexproof or shroud (`tests/test_player_hexproof.py`, CR 702.11c, 702.18c): "You have hexproof." and "You have

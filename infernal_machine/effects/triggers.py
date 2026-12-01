@@ -201,7 +201,7 @@ _SINGULAR = {"nontoken creatures": "nontoken creature", "creature tokens": "crea
 
 
 # Watching events whose subject is a permanent, so "it" in the effect can mean that permanent.
-_SUBJECT_EVENTS = {"permanent_enters", "creature_dies", "permanent_taps", "permanent_to_graveyard", "creature_attacks"}
+_SUBJECT_EVENTS = {"permanent_enters", "creature_dies", "permanent_leaves", "permanent_taps", "permanent_to_graveyard", "creature_attacks"}
 
 
 _SACRIFICED_POWER = re.compile(r"(you may sacrifice another creature(?: you control)?\. (?:If|When) you do, [^.]*?)that creature's power", re.I)  # Ruthless
