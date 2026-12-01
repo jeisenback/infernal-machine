@@ -1766,6 +1766,11 @@ The `effects` package reads an instant's or sorcery's rules text one sentence at
   - "Exile [up to] two / three / four target cards from a single graveyard." (Shred Memory, Ebony Charm, Scarab Feast): "Exile
     target card from a graveyard." once for each target, each a different card, every one after the first from the graveyard of the
     first (`ExileFromGraveyard.same_graveyard`, checked as targets are chosen; `tests/test_single_graveyard.py`).
+  - Curses, "Enchant player" (CR 303.4): the Aura is cast targeting a player and enters with `Permanent.enchanted_player` (never
+    `attached_to`); it is put into its owner's graveyard once that player has left the game (CR 704.5m). "Whenever enchanted player is
+    attacked, ..." (`enchanted_player_attacked`, from combat.py; an attack on one of their planeswalkers is not an attack on them) and
+    "Each opponent attacking that player does the same." (`EachAttackerToo`): Curse of Opulence, Verbosity, Disturbance, Vitality. The
+    bot puts a Curse on an opponent. Gold tokens (Gild, The First Iroan Games) are predefined (`tests/test_curses.py`).
   - "Any number of target nonland permanents you control phase out." (Clever Concealment) is Guardian of Faith's `PhaseOut` with a wider
     target and without "other" (`tests/test_phase_out_permanents.py`, CR 702.26).
   - A player with hexproof or shroud (`tests/test_player_hexproof.py`, CR 702.11c, 702.18c): "You have hexproof." and "You have

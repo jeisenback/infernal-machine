@@ -116,6 +116,7 @@ from .outcomes import (  # noqa: F401
     DoubleCountersOnTarget,
     CounterOrDoubleOnSecond,
     Drain,
+    EachAttackerToo,
     Draw,
     BottomFromHandThenDraw,
     DrawThenPutBack,
