@@ -3697,6 +3697,9 @@ _TEMPLATES: list[tuple[re.Pattern, Callable[[re.Match], Any]]] = [
     (re.compile(rf"that creature gains {_KEYWORDS} until end of turn\.", re.I), lambda m: _ThatCreatureGains(_keyword_list(m[1]))),
     # Issue #933, last so a reading of the whole sentence wins: "Up to two target creatures each get +1/+1 until end of turn." is the
     # one-target sentence ("Target creature gets ...") once for each target, every one after the first a different creature.
+    (re.compile(r"exile (up to )?(two|three|four|five) target cards from a single graveyard\.", re.I),  # Shred Memory
+     lambda m: [dataclasses.replace(e, same_graveyard=n > 0) for n, e in enumerate(
+         _each_target_of("Exile target card from a graveyard.", _number(m[2]), "all" if m[1] else "none") or [])] or None),
     (re.compile(r"(up to |one or )?(two|three|four|five) target creatures( you control| you don't control| your opponents control)? "
                 r"(?:each )?(get|gain|can't) (.+)\.", re.I), lambda m: _each_target(m)),
 ]

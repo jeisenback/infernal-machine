@@ -1760,6 +1760,9 @@ The `effects` package reads an instant's or sorcery's rules text one sentence at
     (Magic Missile, Electrolyze, Fury, Inferno Titan, Dragonlord Atarka): Magma Opus's reading, a point at a time to a target, the
     same target allowed again, so each target chosen is dealt at least 1 (CR 601.2d). Read only when the points can't come to more
     targets than allowed: Forked Lightning's 4 among one, two, or three stays a gap (`tests/test_divided_damage.py`).
+  - "Exile [up to] two / three / four target cards from a single graveyard." (Shred Memory, Ebony Charm, Scarab Feast): "Exile
+    target card from a graveyard." once for each target, each a different card, every one after the first from the graveyard of the
+    first (`ExileFromGraveyard.same_graveyard`, checked as targets are chosen; `tests/test_single_graveyard.py`).
   - "Any number of target nonland permanents you control phase out." (Clever Concealment) is Guardian of Faith's `PhaseOut` with a wider
     target and without "other" (`tests/test_phase_out_permanents.py`, CR 702.26).
   - A player with hexproof or shroud (`tests/test_player_hexproof.py`, CR 702.11c, 702.18c): "You have hexproof." and "You have
