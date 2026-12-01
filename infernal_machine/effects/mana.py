@@ -83,6 +83,10 @@ _COUNTERS_RIDER = re.compile(r"(.+\.) If you spend this mana to cast your comman
                              r"counters on it equal to the number of times it's been cast from the command zone this game\.")
 
 
+# Arena of Glory, Hall of the Bandit Lord, Generator Servant: a creature spell the mana was spent on gains haste.
+_HASTE_RIDER = re.compile(r"(.+\.) If (?:any of )?(?:that|this) mana is spent on a creature spell, it gains haste(?: until end of turn)?\.")
+
+
 # Urza's Tower, Mine and Power Plant: more mana when you control the other two.
 _BONUS_RIDER = re.compile(r"(.+\.) If you control an? (.+?) and an? (.+?), add ((?:\{C\})+) instead\.")
 
@@ -116,6 +120,7 @@ class ManaSpentTrigger:
     scry: int | str  # a number, or "commander_casts": the times that commander has been cast from the command zone
     counters: bool = False  # Opal Palace: no scry; the commander enters with that many +1/+1 counters more
     copy: str = ""  # Pyromancer's Goggles: "red instant or sorcery spell" (Primal Wellspring: any); no scry, the spell is copied
+    haste: bool = False  # Arena of Glory: no scry; a creature spell it was spent on gains haste
 
 
 @lru_cache(maxsize=None)
@@ -123,6 +128,8 @@ def mana_spent_trigger(card: Card) -> ManaSpentTrigger | None:
     for line in rules_lines(card):
         if _COUNTERS_RIDER.fullmatch(line):
             return ManaSpentTrigger("commander", 0, counters=True)
+        if _HASTE_RIDER.fullmatch(line):
+            return ManaSpentTrigger("creature", 0, haste=True)
         if m := _COPY_RIDER.fullmatch(line):
             return ManaSpentTrigger("", 0, copy=f"{m[2] or ''}instant or sorcery spell")
         if m := _SPENT_RIDER.fullmatch(line):
@@ -159,7 +166,7 @@ def has_next_x_rider(card: Card) -> bool:
 def _without_spent_rider(line: str) -> str:
     """The mana ability alone, without its "When that mana is spent ..." sentence or its spending restriction."""
     m = (_SPENT_RIDER.fullmatch(line) or _NEXT_X_RIDER.fullmatch(line) or _COUNTERS_RIDER.fullmatch(line) or _BONUS_RIDER.fullmatch(line)
-         or _COPY_RIDER.fullmatch(line) or _COUNTER_ANY_RIDER.fullmatch(line))
+         or _COPY_RIDER.fullmatch(line) or _COUNTER_ANY_RIDER.fullmatch(line) or _HASTE_RIDER.fullmatch(line))
     line = _MANA_RESTRICTION.sub("", m[1] if m else line)
     # Eldrazi Spawn: "Sacrifice this token: Add {C}." reads like Treasure's "{T}, Sacrifice this permanent: Add {C}."
     return "{T}, Sacrifice this permanent: " + line.removeprefix("Sacrifice this token: ") if line.startswith("Sacrifice this token: Add ") else line
@@ -614,7 +621,14 @@ def is_identity_mana_land(card: Card) -> bool:
     return "Land" in card.type_line and any(_ADD_IDENTITY.fullmatch(_without_spent_rider(line)) for line in rules_lines(card))
 
 
-_FILTER = re.compile(r"((?:\{\d+\}|\{[WUBRGC]\}|\{[WUBRG]/[WUBRG]\})+), \{T\}: Add ((?:\{[WUBRGC]\})+)\.")
+_FILTER = re.compile(r"((?:\{\d+\}|\{[WUBRGC]\}|\{[WUBRG]/[WUBRG]\})+), \{T\}(?:, Exert (?:this land|CARDNAME))?: Add ((?:\{[WUBRGC]\})+)\.")  # Arena of Glory: exert
+_EXERT_FILTER = re.compile(r".+, \{T\}, Exert (?:this land|CARDNAME): Add .+")
+
+
+@lru_cache(maxsize=None)
+def mana_exerts(card: Card) -> bool:
+    """Arena of Glory: using its filter mana ability exerts it, so it won't untap during its controller's next untap step (CR 701.39)."""
+    return any(_EXERT_FILTER.fullmatch(_without_spent_rider(line)) for line in rules_lines(card))
 
 
 # Gaea's Cradle, Cabal Coffers, Elvish Archdruid: "{T}: Add {G} for each creature you control." (maybe with a mana cost)

@@ -479,6 +479,7 @@ class StackItem:
     mana_types_spent: tuple[frozenset[str], ...] = ()  # the types each of that mana could be (Deceit: "if {U}{U} was spent to cast it")
     exile_after: bool = False  # cast with flashback: exiled, not put in the graveyard, when it leaves the stack
     rider_counters: int = 0  # Opal Palace: how many of its mana was spent on this commander
+    rider_haste: bool = False  # Arena of Glory: mana that gives a creature spell haste was spent on it
     from_graveyard: bool = False  # cast from a graveyard (flashback and the like): Sevinne's Reclamation asks
     bottom_after: bool = False  # Quintorius: put on the bottom of its owner's library instead of into the graveyard
     teamwork: bool = False  # cast using teamwork: creatures with enough total power were tapped for it
@@ -1762,6 +1763,8 @@ class Game:
             return False
         if rider.copy:  # Pyromancer's Goggles: "a red instant or sorcery spell"
             return parse_filter(rider.copy).matches(card)
+        if rider.haste:  # Arena of Glory: "If any of that mana is spent on a creature spell"
+            return "Creature" in card.type_line
         if rider.spell == "commander":
             return from_command_zone and card.name in seat.commander_names
         if "Creature" not in card.type_line:
@@ -2864,6 +2867,8 @@ class Game:
                                  mana_types_spent=item.mana_types_spent)
             if enters_by_discarding_land(card) and not self._discard_land_to_enter(seat, card):  # Mox Diamond
                 return
+            if item.rider_haste:  # Arena of Glory, Generator Servant: "it gains haste until end of turn"
+                self.modify_until_end_of_turn(entering, Modifier(keywords=frozenset({"haste"})))
             if item.impending:  # it isn't a creature while it has a time counter; the card it is waits in real_card
                 entering.real_card, entering.card = card, _without_creature(card)
                 entering.counters["time"] = item.impending

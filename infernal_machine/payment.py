@@ -18,7 +18,7 @@ from .effects import (rules_statics, additional_land_mana, charge_mana, chosen_c
                       granted_land_mana, granted_mana, group_mana_grants, WITH_COUNTER, has_next_x_rider, is_identity_mana_land, land_mana_units,
                       makes_mana_by_power, one_color_mana_amount, mana_ability, mana_ability_needs_no_tap, mana_ability_sacrifices, mana_among_legendary,
                       mana_bonus, counter_any_color, mana_by_amount, mana_by_count, mana_condition, mana_extra_cost, mana_life_condition, mana_life_cost, mana_life_types, mana_lines,
-                      mana_of_imprinted, mana_pain, mana_per_color, mana_skips_untap, mana_per_count, mana_restriction, mana_threshold, reflected_mana, restricted_mana,
+                      mana_exerts, mana_of_imprinted, mana_pain, mana_per_color, mana_skips_untap, mana_per_count, mana_restriction, mana_threshold, reflected_mana, restricted_mana,
                       tap_mana, with_granted_mana)
 from .filters import has_type, matches, parse_filter
 from .mana import GENERIC_ONLY, NOT_GENERIC, SNOW, Cost, parse_cost, pay
@@ -544,6 +544,9 @@ class ManaPayer:
                 self.game._leave_battlefield(permanent, "sacrificed")
         for permanent in getattr(sources, "stays_tapped", ()):  # Cloudcrest Lake's colored mana
             permanent.skips_next_untap = True
+        for permanent in getattr(sources, "filters", ()):  # Arena of Glory: its filter ability exerts it (CR 701.39)
+            if mana_exerts(permanent.card):
+                permanent.skips_next_untap = True
         if pain := getattr(sources, "pain", 0):
             self.game.damage(seat, pain)
         if life := getattr(sources, "life", 0):
