@@ -1,19 +1,21 @@
 """Curses: "Enchant player" (CR 303.4), from the cards' real Oracle text. Curse of Opulence is cast on a player and stays attached to
 them; "Whenever enchanted player is attacked, create a Gold token. Each opponent attacking that player does the same." gives its
 controller a Gold token, and the opponent attacking that player one too. An attack on another player sets nothing off, and a Curse on a
-player who has left the game is put into its owner's graveyard (CR 704.5m). The bot puts a Curse on an opponent, not on itself."""
+player who has left the game is put into its owner's graveyard (CR 704.5m). The bot puts a Curse on an opponent, not on itself.
+Curse of the Bloody Tome's "At the beginning of enchanted player's upkeep, that player mills two cards." mills the enchanted player at
+their upkeep, and no one at another player's."""
 
 import unittest
 
 from infernal_machine.bot import BotPlayer
 from infernal_machine.cards import Deck
 from infernal_machine.game import CAST, TARGET_PROMPT, Permanent
-from tests.helpers import BEAR, FOREST, choose, lands, run_stack, table3, wording_unlocked
+from tests.helpers import BEAR, FOREST, begin, choose, lands, run_stack, table3, wording_unlocked
 from tests.real import REAL
 
-CARDS = ["Curse of Disturbance", "Curse of Opulence", "Curse of Verbosity", "Curse of Vitality",
+CARDS = ["Curse of Disturbance", "Curse of Opulence", "Curse of the Bloody Tome", "Curse of Verbosity", "Curse of Vitality",
          "Gild", "The First Iroan Games"]  # (these two only lacked the Gold token, CR 111.10)
-OPULENCE = REAL["Curse of Opulence"]
+OPULENCE, TOME = REAL["Curse of Opulence"], REAL["Curse of the Bloody Tome"]
 
 # The guards these tests are there to catch (python tools/mutate.py tests.test_curses).
 MUTATIONS = [
@@ -23,6 +25,9 @@ MUTATIONS = [
      "            if not seat.lost:", "only the opponents attacking that player"),
     ("infernal_machine/game.py", "                            and not permanent.enchanted_player.lost:", "                            and True:",
      "it leaves with its player"),
+    ("infernal_machine/game.py", "                    if self.step == \"upkeep\" and permanent.enchanted_player is seat:  # a Curse on the player whose upkeep it is",
+     "                    if self.step == \"upkeep\" and permanent.enchanted_player is not None:  # a Curse on the player whose upkeep it is",
+     "only at the enchanted player's upkeep"),
     ("infernal_machine/bot.py", '''                and aura_kind(card) != "player"  # a Curse goes on an opponent''', "", "the bot curses an opponent"),
 ]
 
@@ -81,6 +86,17 @@ class CurseTests(unittest.TestCase):
         game.seats[1].lost = True
         game._check_state()
         self.assertEqual(game.seats[0].graveyard, [OPULENCE])
+
+    def test_the_bloody_tome_mills_the_enchanted_player_at_their_upkeep(self):
+        game, _ = table3()
+        a, b, c = game.seats
+        a.battlefield = [Permanent(TOME, enchanted_player=b)]
+        for seat in game.seats:
+            seat.library = [FOREST] * 5
+        for seat in (b, c):  # (each player's upkeep in turn)
+            game.active = seat.index
+            begin(game, "upkeep", seat)
+        self.assertEqual([len(s.library) for s in game.seats], [5, 3, 5])
 
     def test_the_bot_curses_an_opponent(self):
         bot = BotPlayer("A", Deck([BEAR], [OPULENCE, FOREST], []))

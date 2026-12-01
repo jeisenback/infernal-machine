@@ -234,6 +234,8 @@ declare("opponent_creatures_combat_damage_you", re.compile(r"Whenever one or mor
                                                      r"(.+)", re.I), about_player=True)  # Norn's Decree: that opponent is the player
 declare("player_attacks_poisoned", re.compile(r"Whenever a player attacks, if one or more players being attacked are poisoned, (.+)", re.I),
         about_player=True)  # Norn's Decree: fired only when one is (CR 603.4); the attacking player is the player
+declare("enchanted_player_upkeep", re.compile(r"At the beginning of enchanted player's upkeep, (.+)", re.I),
+        about_player=True)  # Curse of the Bloody Tome: Game, on the Curses on the player whose upkeep it is; "that player" is them
 declare("enchanted_player_attacked", re.compile(r"Whenever enchanted player is attacked, (.+)", re.I))  # Curse of Opulence: combat.py,
 # once for each Curse on each player attacked (not a planeswalker of theirs)
 declare("attacks_opponent", re.compile(r"Whenever a player attacks one of your opponents, (.+)", re.I), about_player=True)  # x: the seat attacked

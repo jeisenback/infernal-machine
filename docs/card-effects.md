@@ -1771,6 +1771,8 @@ The `effects` package reads an instant's or sorcery's rules text one sentence at
     attacked, ..." (`enchanted_player_attacked`, from combat.py; an attack on one of their planeswalkers is not an attack on them) and
     "Each opponent attacking that player does the same." (`EachAttackerToo`): Curse of Opulence, Verbosity, Disturbance, Vitality. The
     bot puts a Curse on an opponent. Gold tokens (Gild, The First Iroan Games) are predefined (`tests/test_curses.py`).
+    "At the beginning of enchanted player's upkeep, ..." (`enchanted_player_upkeep`, with "that player" the enchanted player): Curse
+    of the Bloody Tome.
   - "Any number of target nonland permanents you control phase out." (Clever Concealment) is Guardian of Faith's `PhaseOut` with a wider
     target and without "other" (`tests/test_phase_out_permanents.py`, CR 702.26).
   - A player with hexproof or shroud (`tests/test_player_hexproof.py`, CR 702.11c, 702.18c): "You have hexproof." and "You have
