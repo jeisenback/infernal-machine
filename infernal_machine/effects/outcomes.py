@@ -3700,6 +3700,12 @@ _TEMPLATES: list[tuple[re.Pattern, Callable[[re.Match], Any]]] = [
     (re.compile(r"exile (up to )?(two|three|four|five) target cards from a single graveyard\.", re.I),  # Shred Memory
      lambda m: [dataclasses.replace(e, same_graveyard=n > 0) for n, e in enumerate(
          _each_target_of("Exile target card from a graveyard.", _number(m[2]), "all" if m[1] else "none") or [])] or None),
+    (re.compile(rf"(destroy|exile|tap|untap|return) (up to )?(two|three|four|five) target {_PLURAL_KIND}( to their owners' hands)?\.", re.I),
+     lambda m: _each_target_of(f"{m[1].capitalize()} target {_PLURAL_KINDS[m[4].lower()]}{_suffix(m[5])}"  # Undo, Ley Weaver
+                               f"{' to its owner' + chr(39) + 's hand' if m[6] else ''}.", _number(m[3]), "all" if m[2] else "none")),
+    (re.compile(rf"{_SELF} deals (\d+) damage to each of (up to )?(two|three|four|five) (targets|target creatures(?: and/or planeswalkers)?)\.", re.I),
+     lambda m: _each_target_of(f"CARDNAME deals {m[1]} damage to "  # Jagged Lightning, Dual Shot
+                               f"{_EACH_DAMAGE_KIND[m[4].lower()]}.", _number(m[3]), "all" if m[2] else "none")),
     (re.compile(r"(up to |one or )?(two|three|four|five) target creatures( you control| you don't control| your opponents control)? "
                 r"(?:each )?(get|gain|can't) (.+)\.", re.I), lambda m: _each_target(m)),
 ]
@@ -3721,6 +3727,8 @@ def _divided_damage(amount: int, among: str, kind: str) -> list | None:
     return [Damage(1, _DIVIDED_KINDS[kind], optional_target=n > 0 or among.startswith("up to")) for n in range(amount)]
 
 
+_EACH_DAMAGE_KIND = {"targets": "any target", "target creatures": "target creature",
+                     "target creatures and/or planeswalkers": "target creature or planeswalker"}
 _SINGULAR = {"get": "gets", "gain": "gains", "can't": "can't"}
 
 

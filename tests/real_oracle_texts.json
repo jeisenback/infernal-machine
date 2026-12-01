@@ -10702,6 +10702,160 @@
    "colors": [
     "B"
    ]
+  },
+  {
+   "name": "Argothian Elder",
+   "mana_cost": "{3}{G}",
+   "type_line": "Creature — Elf Druid",
+   "oracle_text": "{T}: Untap two target lands.",
+   "power": "2",
+   "toughness": "2",
+   "colors": [
+    "G"
+   ]
+  },
+  {
+   "name": "Cast into the Fire",
+   "mana_cost": "{1}{R}",
+   "type_line": "Instant",
+   "oracle_text": "Choose one —\n• Cast into the Fire deals 1 damage to each of up to two target creatures.\n• Exile target artifact.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Dual Shot",
+   "mana_cost": "{R}",
+   "type_line": "Instant",
+   "oracle_text": "Dual Shot deals 1 damage to each of up to two target creatures.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Dust to Dust",
+   "mana_cost": "{1}{W}{W}",
+   "type_line": "Sorcery",
+   "oracle_text": "Exile two target artifacts.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "W"
+   ]
+  },
+  {
+   "name": "Essence Fracture",
+   "mana_cost": "{3}{U}{U}",
+   "type_line": "Sorcery",
+   "oracle_text": "Return two target creatures to their owners' hands.\nCycling {2}{U} ({2}{U}, Discard this card: Draw a card.)",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "U"
+   ]
+  },
+  {
+   "name": "Fire Shrine Keeper",
+   "mana_cost": "{R}",
+   "type_line": "Creature — Elemental",
+   "oracle_text": "Menace\n{7}{R}, {T}, Sacrifice this creature: It deals 3 damage to each of up to two target creatures.",
+   "power": "1",
+   "toughness": "1",
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Furious Reprisal",
+   "mana_cost": "{3}{R}",
+   "type_line": "Sorcery",
+   "oracle_text": "Furious Reprisal deals 2 damage to each of two targets.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Garruk Wildspeaker",
+   "mana_cost": "{2}{G}{G}",
+   "type_line": "Legendary Planeswalker — Garruk",
+   "oracle_text": "+1: Untap two target lands.\n−1: Create a 3/3 green Beast creature token.\n−4: Creatures you control get +3/+3 and gain trample until end of turn.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "G"
+   ]
+  },
+  {
+   "name": "Into the Core",
+   "mana_cost": "{2}{R}{R}",
+   "type_line": "Instant",
+   "oracle_text": "Exile two target artifacts.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Jagged Lightning",
+   "mana_cost": "{3}{R}{R}",
+   "type_line": "Sorcery",
+   "oracle_text": "Jagged Lightning deals 3 damage to each of two target creatures.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Ley Weaver",
+   "mana_cost": "{3}{G}",
+   "type_line": "Creature — Human Druid",
+   "oracle_text": "Partner with Lore Weaver (When this creature enters, target player may put Lore Weaver into their hand from their library, then shuffle.)\n{T}: Untap two target lands.",
+   "power": "2",
+   "toughness": "2",
+   "colors": [
+    "G"
+   ]
+  },
+  {
+   "name": "Pinnacle of Rage",
+   "mana_cost": "{4}{R}{R}",
+   "type_line": "Sorcery",
+   "oracle_text": "Pinnacle of Rage deals 3 damage to each of two targets.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Swelter",
+   "mana_cost": "{3}{R}",
+   "type_line": "Sorcery",
+   "oracle_text": "Swelter deals 2 damage to each of two target creatures.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Undo",
+   "mana_cost": "{1}{U}{U}",
+   "type_line": "Sorcery",
+   "oracle_text": "Return two target creatures to their owners' hands.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "U"
+   ]
   }
  ],
  "undercity": "You can't enter this dungeon unless you \"venture into Undercity.\"\nSecret Entrance — Search your library for a basic land card, reveal it, put it into your hand, then shuffle. (Leads to: Forge, Lost Well)\nForge — Put two +1/+1 counters on target creature. (Leads to: Trap!, Arena)\nLost Well — Scry 2. (Leads to: Arena, Stash)\nTrap! — Target player loses 5 life. (Leads to: Archives)\nArena — Goad target creature. (Leads to: Archives, Catacombs)\nStash — Create a Treasure token. (Leads to: Catacombs)\nArchives — Draw a card. (Leads to: Throne of the Dead Three)\nCatacombs — Create a 4/1 black Skeleton creature token with menace. (Leads to: Throne of the Dead Three)\nThrone of the Dead Three — Reveal the top ten cards of your library. Put a creature card from among them onto the battlefield with three +1/+1 counters on it. It gains hexproof until your next turn. Then shuffle.",

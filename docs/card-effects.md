@@ -1755,6 +1755,9 @@ The `effects` package reads an instant's or sorcery's rules text one sentence at
     Blizzard, Nefashu, Quickbeam, Upstart Ent): the sentence with one target ("Target creature gets ..."), once for each target, every
     one after the first a different creature (CR 115.3); with "up to" each may be left out. Last in `_TEMPLATES`, so a reading of the
     whole sentence wins (`tests/test_each_of_targets.py`). 35 cards whose only gap it was are fully playable.
+    The same for "Destroy / Exile / Tap / Untap / Return [up to] two target <kind>s [to their owners' hands]." (Undo, Garruk
+    Wildspeaker's "Untap two target lands.") and "deals N damage to each of [up to] two targets / target creatures" (Jagged Lightning,
+    Dual Shot; `tests/test_each_of_targets_verbs.py`).
   - Damage "divided as you choose among one or two / one, two, or three / any number of / up to N targets" or "target creatures
     [and/or planeswalkers] [your opponents control]", "target attacking or blocking creatures", "target creatures with flying"
     (Magic Missile, Electrolyze, Fury, Inferno Titan, Dragonlord Atarka): Magma Opus's reading, a point at a time to a target, the
