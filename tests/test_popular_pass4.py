@@ -78,8 +78,8 @@ class ParseTests(unittest.TestCase):
         self.assertEqual(aura_kind(real("Some Aura", "{1}", "Enchantment — Aura", "Enchant nonblack creature")), "nonblack creature")
         self.assertEqual(aura_kind(real("Some Aura", "{1}", "Enchantment — Aura", "Enchant Equipment")), "equipment")
 
-    def test_an_aura_for_players_is_left_alone(self):
-        self.assertIsNone(aura_kind(real("Curse", "{1}", "Enchantment — Aura Curse", "Enchant player")))
+    def test_an_aura_for_players_enchants_a_player(self):  # (a Curse: tests/test_curses.py)
+        self.assertEqual(aura_kind(real("Curse", "{1}", "Enchantment — Aura Curse", "Enchant player")), "player")
 
 
 class OutlastTests(unittest.TestCase):

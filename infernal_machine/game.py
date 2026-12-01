@@ -374,6 +374,7 @@ class Permanent:
     last_power: int = 0  # its power just before it left (CR 608.2h: last known information)
     owner: "Seat | None" = None  # whose card it is; None means its controller (the usual case)
     attached_to: "Permanent | None" = None  # the permanent this Equipment or Aura is attached to
+    enchanted_player: "Seat | None" = None  # a Curse's "Enchant player": the player it is attached to (CR 303.4), never `attached_to`
     paired: "Permanent | None" = None  # Soulbond: the creature it is paired with (each points at the other)
     held_from_hand: list = field(default_factory=list)  # (owner seat, card) exiled from a hand until this leaves (Mesmeric Fiend)
     linked_exile: list = field(default_factory=list)  # (owner seat, card) exiled "until this leaves the battlefield"
@@ -3039,11 +3040,18 @@ class Game:
             self.broadcast({"event": "attached", "card": card.name, "to": creature.card.name})
             return
         self.broadcast({"event": "resolve", "seat": seat.index, "card": card.name, "to": "battlefield"})
-        self._enter(seat, Permanent(card, sick=True, attached_to=target, kicked=item.kicked, kickers=item.kickers, owner=item.owner,
-                                    transformed_from=item.whole if item.whole is not None and item.whole.flip is card else None))
-        self.broadcast({"event": "attached", "card": card.name, "to": target.card.name})
+        self._enter(seat, self._aura_on(card, target, kicked=item.kicked, kickers=item.kickers, owner=item.owner,
+                                        transformed_from=item.whole if item.whole is not None and item.whole.flip is card else None))
+        self.broadcast({"event": "attached", "card": card.name, "to": target.card.name if isinstance(target, Permanent) else target.name})
         if item.gift is not None:
             self._give_gift(item)
+
+    @staticmethod
+    def _aura_on(card: Card, target: Any, **fields: Any) -> Permanent:
+        """The Aura `card` entering attached to `target`: a permanent, or a player for "Enchant player" (CR 303.4)."""
+        if isinstance(target, Seat):
+            return Permanent(card, sick=True, enchanted_player=target, **fields)
+        return Permanent(card, sick=True, attached_to=target, **fields)
 
     def return_to_hand_from_graveyard(self, card: Card) -> None:
         """Put `card` from whichever graveyard it is in into its hand (it may already be gone)."""
@@ -5221,7 +5229,7 @@ class Game:
             holder.graveyard = [c for c in holder.graveyard if c is not card]
             self.broadcast({"event": "left_graveyard", "seat": holder.index, "card": card.name, "to": "battlefield"})
             self._left_graveyard(holder, [card])
-            self._enter(controller, Permanent(card, sick=True, attached_to=target, owner=holder))
+            self._enter(controller, self._aura_on(card, target, owner=holder))
             self.broadcast({"event": "attached", "card": card.name, "to": target.card.name})
 
         if when == "now":
@@ -6885,7 +6893,7 @@ class Game:
             options = self.target_options(aura_kind(card) or "creature", seat, source_qualities(card))
             host = options[seat.player.choose(f"Enchant which permanent with {card.name}? ", [n for n, _ in options])
                            if len(options) > 1 else 0][1]
-            self._enter(seat, Permanent(card, sick=True, attached_to=host, owner=seat))
+            self._enter(seat, self._aura_on(card, host, owner=seat))
             self.broadcast({"event": "attached", "card": card.name, "to": host.card.name})
             return
         equipment = Permanent(card, sick=True, owner=seat)
@@ -8788,7 +8796,10 @@ class Game:
                                                          for a in seat.battlefield)):  # Benevolent Blessing spares its controller's
                         self.detach(permanent)  # CR 704.5n: Equipment stays, unattached
                         host = None
-                    if "Aura" in permanent.card.type_line and host is None:
+                    if "Aura" in permanent.card.type_line and host is None and permanent.enchanted_player is not None \
+                            and not permanent.enchanted_player.lost:
+                        pass  # a Curse on a player still in the game (CR 704.5m: it is put into the graveyard once that player leaves)
+                    elif "Aura" in permanent.card.type_line and host is None:
                         if permanent.bestowed_from is not None:  # CR 702.103f: it becomes a creature again
                             permanent.card, permanent.bestowed_from = permanent.bestowed_from, None
                             self.broadcast({"event": "bestow_ended", "card": permanent.card.name})

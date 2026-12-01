@@ -48,6 +48,8 @@ from .families.base import (  # noqa: F401
     Condition,
 )
 from .families.combat_and_pump import (  # noqa: F401
+    EachAttackerToo,
+    _EachAttackerDoesTheSame,
     ChosenColorShield,
     PumpHost,
     PayOrCantAttackWalkers,
@@ -920,7 +922,7 @@ def _parse_modal_inline(text: str) -> list | None:
 
 _ENCHANT_HEAD = (r"(?:(?:non-?[a-z]+|basic|tapped) )?(?:land|creature|artifact|enchantment|planeswalker|permanent|equipment"
                  r"|wall|vehicle|forest|plains|island|swamp|mountain)")
-_ENCHANT = re.compile(rf"Enchant (creature card in a graveyard|{_ENCHANT_HEAD}(?:,? (?:or )?{_ENCHANT_HEAD})*"
+_ENCHANT = re.compile(rf"Enchant (creature card in a graveyard|player|{_ENCHANT_HEAD}(?:,? (?:or )?{_ENCHANT_HEAD})*"
                       r"(?: an opponent controls| you control| you don't control)?)", re.I)
 
 
@@ -1163,11 +1165,16 @@ MUTAGEN = Card(name="Mutagen", type_line="Token Artifact \u2014 Mutagen",  # Mut
                oracle_text="{1}, {T}, Sacrifice this token: Put a +1/+1 counter on target creature. Activate only as a sorcery.")
 
 
+GOLD = Card(name="Gold", type_line="Token Artifact \u2014 Gold",  # CR 111.10: Curse of Opulence
+            oracle_text="Sacrifice this token: Add one mana of any color.")
+
+
 HEARTWOOD = Card(name="Heartwood", type_line="Token Artifact — Heartwood", oracle_text="{T}: Add {R} or {G}.",
                  colors=("R", "G"))
 
 
-_NAMED_TOKENS = {"treasure": TREASURE, "clue": CLUE, "food": FOOD, "blood": BLOOD, "heartwood": HEARTWOOD, "lander": LANDER, "map": MAP, "mutagen": MUTAGEN}
+_NAMED_TOKENS = {"treasure": TREASURE, "clue": CLUE, "food": FOOD, "blood": BLOOD, "heartwood": HEARTWOOD, "lander": LANDER, "map": MAP, "mutagen": MUTAGEN,
+                 "gold": GOLD}
 
 
 _COLOR_WORDS = {"white": "W", "blue": "U", "black": "B", "red": "R", "green": "G"}
@@ -1186,7 +1193,7 @@ _CREATURE_TOKEN = re.compile(
 )
 
 
-_NAMED_TOKEN = re.compile(rf"(?i:{_TOKEN_COUNT}) (Treasure|Clue|Food|Blood|Heartwood|Lander|Map|Mutagen) tokens?")
+_NAMED_TOKEN = re.compile(rf"(?i:{_TOKEN_COUNT}) (Treasure|Clue|Food|Blood|Heartwood|Lander|Map|Mutagen|Gold) tokens?")
 _NAMED_ARTIFACT_TOKEN = re.compile(rf"(?i:{_TOKEN_COUNT}) colorless artifact tokens? named ([A-Z][\w'-]*) with \"(.+)\"")  # Weapons Manufacturing's Munitions
 
 
@@ -2306,6 +2313,7 @@ _TEMPLATES: list[tuple[re.Pattern, Callable[[re.Match], Any]]] = [
     (re.compile(r"put your commander into your hand from the command zone\.", re.I), lambda m: CommanderToHand()),
     (re.compile(r"put (?:CARDNAME|this card) onto the battlefield from the command zone\.", re.I), lambda m: PutThisFromCommandZone()),
     (re.compile(r"exile (?:it|that token) at the beginning of the next end step\.", re.I), lambda m: _ExileTokenAtEnd()),
+    (re.compile(r"each opponent attacking that player does the same\.", re.I), lambda m: _EachAttackerDoesTheSame()),  # Curse of Opulence
     # The riders of a return to the battlefield (issue #932), folded into the ReturnFromGraveyard before them.
     (re.compile(r"that creature gains haste\.", re.I), lambda m: _ReanimateRider("haste", True)),  # Apprentice Necromancer
     (re.compile(r"(?:at the beginning of the next end step, sacrifice (?:it|that creature)|sacrifice that creature at the beginning "
@@ -4383,6 +4391,8 @@ _CONDITIONAL = Follows(
     Follow(_StunPerNonlandDiscard, Discard, lambda previous, marker: DiscardThenStun(previous.count, marker.kind),
            fits=lambda previous, marker: previous.who == "you" and previous.count is not None and not previous.random),
     Follow(_ExileTokenAtEnd, (CreateTokens, *_COPY_SENTENCES), set_fields(exile_at_end=lambda m: True)),
+    Follow(_EachAttackerDoesTheSame, object, lambda previous, marker: EachAttackerToo((previous,)),  # Curse of Opulence
+           fits=lambda previous, marker: not target_kind(previous)),
     Follow(_ExileTokenAtEnd, ReturnFromGraveyard, set_fields(at_end=lambda m: "exile"), fits=lambda previous, marker: previous.to == "battlefield"),
     Follow(_TokenHasHaste, ReturnFromGraveyard, set_fields(haste=lambda m: True),  # Whip of Erebos: "It gains haste."
            fits=lambda previous, marker: previous.to == "battlefield"),

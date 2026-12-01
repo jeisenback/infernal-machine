@@ -14,7 +14,7 @@ from .mana import cost_of
 from .combos import SpellbookSource
 from .combat import ASSIGN_PROMPT, ATTACK_PROMPT, BLOCK_PROMPT, NO_ATTACK
 from .prompts import PRIORITY_PROMPT, is_one_of, subject_of
-from .effects import FREE_WAY, RETURN_LAND_PROMPT, DamageEach, DestroyAll, ExileAll, PayAtUpkeepOrLose, ReturnAllToHand, spell_effects
+from .effects import FREE_WAY, RETURN_LAND_PROMPT, DamageEach, DestroyAll, ExileAll, PayAtUpkeepOrLose, ReturnAllToHand, aura_kind, spell_effects
 from .report import unsupported_lines
 from .undercity import HELPS_ITS_TARGET
 from .effects import CONSULT_NAME_PROMPT, MOVE_COUNTERS_PROMPT, PACT_TAKE_PROMPT
@@ -648,6 +648,7 @@ class BotPlayer:
             return True
         card = self._cards.get(name)
         return (card is not None and "Aura" in card.type_line and "can't attack or block" not in card.oracle_text
+                and aura_kind(card) != "player"  # a Curse goes on an opponent
                 and "You control enchanted creature" not in card.oracle_text)
 
     def _life_of(self, seat: int | None) -> int:

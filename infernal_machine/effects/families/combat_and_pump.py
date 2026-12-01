@@ -959,3 +959,27 @@ class RemoveSourceFromCombat:
         if target is not None and game.on_battlefield(target):
             game.remove_from_combat(target, untap=True)
 
+
+
+@dataclass(frozen=True)
+class EachAttackerToo:
+    """The Curses of the attacked (Curse of Opulence): "Whenever enchanted player is attacked, create a Gold token. Each opponent
+    attacking that player does the same." The effects (`inner`) are done by the Curse's controller, then by each of their opponents who
+    is attacking the enchanted player, as if each had written "you"."""
+    inner: tuple
+
+    def resolve(self, game: Game, controller: Seat, target: Any) -> None:
+        for effect in self.inner:
+            effect.resolve(game, controller, None)
+        source = game.resolving_source
+        enchanted = source.enchanted_player if source is not None else None
+        attackers = {id(a.controller): a.controller for a in game.combat.attacks if a.defender is enchanted and a.walker is None}
+        for seat in game.opponents(controller):  # (in turn order, as CR 101.4 has simultaneous choices made)
+            if id(seat) in attackers and not seat.lost:
+                for effect in self.inner:
+                    effect.resolve(game, seat, None)
+
+
+@dataclass(frozen=True)
+class _EachAttackerDoesTheSame:
+    """ "Each opponent attacking that player does the same.": folded into the effect before it (`EachAttackerToo`)."""

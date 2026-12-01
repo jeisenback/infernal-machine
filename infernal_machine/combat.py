@@ -172,6 +172,10 @@ class Combat:
                     if defender is not watcher:
                         for permanent in list(watcher.battlefield):
                             self.game.trigger("attacks_opponent", permanent, watcher, player=seat, x=defender.index)
+            for watcher in self.game.live_seats():  # the Curses on a player attacked: "Whenever enchanted player is attacked"
+                for permanent in list(watcher.battlefield):
+                    if permanent.enchanted_player is not None and any(d is permanent.enchanted_player for d in attacked.values()):
+                        self.game.trigger("enchanted_player_attacked", permanent, watcher, player=seat)
             if any(a.defender.player_counters.get("poison", 0) > 0 for a in self.attacks):  # Norn's Decree: a player attacked is poisoned
                 for watcher in self.game.live_seats():
                     for permanent in list(watcher.battlefield):
