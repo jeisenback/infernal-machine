@@ -1056,6 +1056,8 @@ class Game:
                     self.trigger("each_upkeep" if self.step == "upkeep" else "each_end_step", permanent, other)
                     if self.step == "upkeep":  # Seizan: "At the beginning of each player's upkeep, that player ..."
                         self.trigger("each_player_upkeep", permanent, other, player=seat)
+                    if self.step == "upkeep" and permanent.enchanted_player is seat:  # a Curse on the player whose upkeep it is
+                        self.trigger("enchanted_player_upkeep", permanent, other, player=seat)
                     if other is not seat:  # "At the beginning of each opponent's upkeep / end step"
                         self.trigger("opponent_upkeep" if self.step == "upkeep" else "opponent_end_step", permanent, other,
                                      player=seat)  # "that player" is whose turn it is
