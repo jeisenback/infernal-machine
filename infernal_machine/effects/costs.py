@@ -760,7 +760,8 @@ def is_graveyard_permission_line(line: str) -> bool:
 
 
 # Future Sight, Courser of Kruphix, Mystic Forge, Realmwalker, The Reality Chip: lands and spells played from the top of the library.
-_TOP_PERMIT = re.compile(r"(?:As long as (?:CARDNAME|[^,]+?) is attached to a creature, )?[Yy]ou may (.+?) from the top of your library\.")
+_TOP_PERMIT = re.compile(r"(?:As long as (?:CARDNAME|[^,]+?) is attached to a creature, )?[Yy]ou may (.+?) from the top of your library\."
+                         r"( If you cast a spell this way, pay life equal to its mana value rather than pay its mana cost\.)?")  # Bolas's Citadel
 _TOP_BODY = re.compile(r"(?:play (snow )?lands)?(?: and )?(?:cast (.+))?")
 _TOP_INFO = ("Play with the top card of your library revealed.", "You may look at the top card of your library any time.")
 
@@ -771,6 +772,7 @@ class TopOfLibrary:
     lands: str = ""  # "any" (play lands) or "snow", or "" for no lands
     spells: tuple[str, ...] = ()  # the kinds of spell that may be cast (any one of them); ("",) is any spell
     attached: bool = False  # "As long as this Equipment is attached to a creature"
+    pay_life: bool = False  # Bolas's Citadel: a spell cast this way costs life equal to its mana value instead of its mana cost
 
 
 @lru_cache(maxsize=None)
@@ -785,7 +787,7 @@ def _top_of_library_of_line(line: str) -> TopOfLibrary | None:
         spells = tuple(t.strip() for t in re.split(r",\s*(?:and\s+)?|\s+and\s+", text)) if text else ("",)
     if not lands and not spells:
         return None
-    return TopOfLibrary(lands, spells, "is attached to a creature" in line)
+    return TopOfLibrary(lands, spells, "is attached to a creature" in line, bool(m[2]))
 
 
 @lru_cache(maxsize=None)
