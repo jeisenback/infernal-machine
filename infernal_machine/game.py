@@ -3713,6 +3713,10 @@ class Game:
             return self.monarch is seat
         if kind == "source_no_counters":
             return source is not None and source.counters.get(condition.what, 0) == 0
+        if kind == "source_any_counters":  # The Ozolith: "if CARDNAME has counters on it"
+            return source is not None and any(n > 0 for n in source.counters.values())
+        if kind == "subject_had_counters":  # The Ozolith: the creature that left had counters on it (last known information)
+            return subject is not None and any(n > 0 for n in subject.counters.values())
         if kind == "source_counters_at_least":
             return source is not None and source.counters.get(condition.what, 0) >= condition.count
         if kind == "monarch_at_turn_start":

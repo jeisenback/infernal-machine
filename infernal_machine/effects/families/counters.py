@@ -625,3 +625,30 @@ class LoyaltyOnEach:
             if permanent.loyalty is not None and "Planeswalker" in permanent.card.type_line:
                 permanent.loyalty += 1
                 game.broadcast({"event": "counters", "card": permanent.card.name, "counter": "loyalty", "added": 1, "total": permanent.loyalty})
+
+
+@dataclass(frozen=True)
+class PutSubjectCountersOnSource:
+    """The Ozolith: "Whenever a creature you control leaves the battlefield, if it had counters on it, put those counters on CARDNAME."
+    The counters the creature had as it left (last known information, CR 608.2h) are put on the source, not moved, so what doubles
+    counters put on a permanent applies (CR 122.6)."""
+    binds = SOURCE_AND_SUBJECT
+
+    def resolve(self, game: Game, controller: Seat, target: Any) -> None:
+        source, subject = target if target is not None else (None, None)
+        if source is None or subject is None or not game.on_battlefield(source):
+            return
+        for kind, count in list(subject.counters.items()):
+            if count > 0:
+                game.put_counters(source, kind, count, by=controller)
+
+
+@dataclass(frozen=True)
+class MoveAllCountersFromSource:
+    """The Ozolith: "move all counters from CARDNAME onto target creature." Every counter on the source, of every kind."""
+    target: str = "creature"
+
+    def resolve(self, game: Game, controller: Seat, target: Any) -> None:
+        source = game.resolving_source
+        if target is not None and source is not None and game.on_battlefield(source) and game.on_battlefield(target):
+            game.move_counters(source, target, None, None)
