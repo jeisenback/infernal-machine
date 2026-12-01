@@ -1773,6 +1773,9 @@ The `effects` package reads an instant's or sorcery's rules text one sentence at
     bot puts a Curse on an opponent. Gold tokens (Gild, The First Iroan Games) are predefined (`tests/test_curses.py`).
     "At the beginning of enchanted player's upkeep, ..." (`enchanted_player_upkeep`, with "that player" the enchanted player): Curse
     of the Bloody Tome.
+  - Bolas's Citadel: the top-of-library permission's "If you cast a spell this way, pay life equal to its mana value rather than pay its
+    mana cost." (`TopOfLibrary.pay_life`): the spell is cast with that life as an alternative cost (CR 118.9), offered only to a player with
+    that much life (CR 119.4); "Sacrifice ten nonland permanents" is an activation cost (`tests/test_bolas_citadel.py`).
   - "Any number of target nonland permanents you control phase out." (Clever Concealment) is Guardian of Faith's `PhaseOut` with a wider
     target and without "other" (`tests/test_phase_out_permanents.py`, CR 702.26).
   - A player with hexproof or shroud (`tests/test_player_hexproof.py`, CR 702.11c, 702.18c): "You have hexproof." and "You have

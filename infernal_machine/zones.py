@@ -9,7 +9,7 @@ new zone is one new class and one entry in the list, not edits in four files. `G
 from __future__ import annotations
 
 from .analysis import is_land
-from .effects import graveyard_casts, graveyard_permits, is_aftermath, plot_of
+from .effects import AlternativeCost, graveyard_casts, graveyard_permits, is_aftermath, plot_of
 from .filters import parse_filter
 
 # The action prefixes (re-exported by game.py, which the bot, the goldfish and the tests import them from).
@@ -207,11 +207,13 @@ class Library(ZonePlay):
     land_prefix, cast_prefix = PLAY_TOP, CAST_TOP
 
     def offers(self, game, seat, sorcery_timing):
-        if not (seat.library and (top := seat.library[0]) and game._plays_from_top(seat, top)):
+        if not (seat.library and (top := seat.library[0]) and (rule := game._plays_from_top(seat, top))):
             return []
         if is_land(top):
             return [PLAY_TOP + top.name] if sorcery_timing and seat.lands_played < game._land_drops(seat) else []
-        if _timely(game, seat, top, sorcery_timing) and not game.casts_from_graveyards_barred() and game._can_cast(seat, top, from_hand=False):
+        affordable = (game._can_cast(seat, top, from_hand=False, free=True) and seat.life >= int(top.cmc) if rule.pay_life
+                      else game._can_cast(seat, top, from_hand=False))  # Bolas's Citadel: life instead (CR 119.4: only as much as you have)
+        if _timely(game, seat, top, sorcery_timing) and not game.casts_from_graveyards_barred() and affordable:
             return [CAST_TOP + top.name]
         return []
 
@@ -222,7 +224,12 @@ class Library(ZonePlay):
             game._land_played(seat)
             game.broadcast({"event": "play_land", "seat": seat.index, "card": card.name, "from": "library"})
         elif action.startswith(CAST_TOP):
-            game._cast(seat, seat.library[0], seat.library)
+            top = seat.library[0]
+            rule = game._plays_from_top(seat, top)
+            if rule is not None and rule.pay_life:  # Bolas's Citadel: an alternative cost (CR 118.9), so X is 0
+                game._cast(seat, top, seat.library, madness=AlternativeCost(f"Pay {int(top.cmc)} life", life=int(top.cmc)))
+            else:
+                game._cast(seat, top, seat.library)
         else:
             return False
         return True
