@@ -231,6 +231,12 @@ def matches(kind: str, card) -> bool:
     return parse_filter(kind).matches(card)
 
 
+def subtypes_of(card) -> list[str]:
+    """A card's subtypes ("Elf Druid": Elf, Druid). Every check of which creature types a card has reads them here or through a filter
+    (`_words`), so that an effect that changes a card's creature types changes them for every check."""
+    return card.type_line.partition("\u2014")[2].split()
+
+
 def has_type(card, kind: str) -> bool:
     """Whether a card has a type or subtype: "creature", "Plains", "Snake", or one of several ("Swamp or Mountain")."""
     return parse_filter(kind).matches(card)

@@ -22,7 +22,7 @@ from .effects import (FREE_WAY, AlternativeCost, AttachAura, Awaken, Cascade, Co
                       mana_spent_trigger, non_hand_cost_reduction, overloaded_effects, reduced_by_greatest, reduced_by_total_power,
                       replicate_cost, restricted_mana, rules_statics, sacrifice_discount, self_cost_reduction, collect_evidence_of, teamwork_of, has_assist, casualty_of, storm_kind, strive_cost, target_kind, triggered_abilities,
                       x_limited_by_players, x_spell_discount)
-from .filters import has_type, parse_filter
+from .filters import has_type, parse_filter, subtypes_of
 from .mana import Cost, cost_of, parse_cost
 from .payment import Payment
 
@@ -356,7 +356,7 @@ class Caster:
         """Ashling, the Limitless: "Elemental permanent spells you cast from your hand gain evoke {4} as you cast them." (CR 702.74a)"""
         if not from_hand or is_land(card) or "Instant" in card.type_line or "Sorcery" in card.type_line:
             return []
-        subtypes = card.type_line.partition("\u2014")[2].split()
+        subtypes = subtypes_of(card)
         granted = [key.split(":", 2)[1:] for owner, _, key in self.game._static_rules() if owner is seat and key.startswith("grant_evoke:")]
         return [AlternativeCost(f"Evoke {cost}", mana_cost=cost, evoke=True) for kind, cost in granted if kind in subtypes]
 
@@ -364,7 +364,7 @@ class Caster:
         """Omniscience: a spell from its caster's hand may be cast without paying its mana cost; Dracogenesis: a Dragon spell from
         anywhere; One with the Multiverse: one from the hand or the top of the library, once during each of its caster's turns (CR 118.9)."""
         keys = [key for owner, _, key in self.game._static_rules() if owner is seat and key.startswith("free_")]
-        subtypes = card.type_line.partition("\u2014")[2].split()
+        subtypes = subtypes_of(card)
         ways = [FREE_FROM_HAND] if (from_hand and "free_from_hand" in keys) or any(f"free_type:{t}" in keys for t in subtypes) else []
         if "free_once" in keys and self.game.active == seat.index and seat.free_once_turn != self.game.turn \
                 and (from_hand or (seat.library and seat.library[0] is card)):
@@ -550,7 +550,7 @@ class Caster:
                 if ((not your_turn or self.game.active == seat.index) and g._spell_matches(kind, card)
                         and not any(turn == self.game.turn and g._spell_matches(kind, c) for turn, c in seat.cast_log)):
                     reduction += amount
-        kinds = card.type_line.partition("\u2014")[2].split()
+        kinds = subtypes_of(card)
         for owner in self.game.live_seats():  # Herald's Horn, Urza's Incubator: spells of the type a permanent chose
             for p in owner.battlefield:
                 if p.chosen_type in kinds and not self.game.loses_abilities(p):
