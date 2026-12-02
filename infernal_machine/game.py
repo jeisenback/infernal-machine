@@ -39,7 +39,7 @@ from .effects import (HEXPROOF_FROM_COLOR, instant_loyalty, vehicle_crew, devoti
                       triggered_abilities, binding)
 from .effects.targets import DEAD_SOURCE, DEAD_SUBJECT, PLAYER, PREVIOUS_TARGET, SOURCE, SOURCE_AND_SUBJECT, SUBJECT
 from .undercity import ROOMS, START
-from .filters import has_type, parse_filter
+from .filters import has_type, parse_filter, subtypes_of
 from .mana import Cost, cost_of, parse_cost
 from .payment import ManaPayer, ManaSource, Payment
 from .player import Player
@@ -1469,7 +1469,7 @@ class Game:
         if kind in ("permanent", "artifact"):  # Gene Pollinator: "Tap an untapped permanent you control"; Bladewheel Chariot: "artifacts"
             return [p for p in seat.battlefield if p is not vehicle and not p.tapped and (kind == "permanent" or "Artifact" in p.card.type_line)]
         return [p for p in seat.battlefield if p is not vehicle and not p.tapped and "Creature" in p.card.type_line
-                and (not legendary or "Legendary" in p.card.type_line) and (not kind or kind in p.card.type_line.partition("\u2014")[2].split())]
+                and (not legendary or "Legendary" in p.card.type_line) and (not kind or kind in subtypes_of(p.card))]
 
     def become_creature(self, vehicle: Permanent) -> None:
         """A crewed Vehicle is an artifact creature until end of turn."""
@@ -1769,10 +1769,10 @@ class Game:
             return from_command_zone and card.name in seat.commander_names
         if "Creature" not in card.type_line:
             return False
-        types = set(card.type_line.partition("—")[2].split())
+        types = set(subtypes_of(card))
         commanders = [c for zone in (seat.command_zone, seat.graveyard, seat.exile, seat.library, seat.hand) for c in zone
                       if c.name in seat.commander_names] + [p.card for p in seat.battlefield if p.card.name in seat.commander_names]
-        return any(types & set(c.type_line.partition("—")[2].split()) for c in commanders)
+        return any(types & set(subtypes_of(c)) for c in commanders)
 
     def _controls_oathbreaker(self, seat: Seat) -> bool:
         """Whether the seat has its Oathbreaker (a commander other than the signature spell) on the battlefield."""
@@ -1902,7 +1902,7 @@ class Game:
         if term == "colorless":
             return not card.colors
         if term == "creature of the chosen type":  # Realmwalker
-            return "Creature" in card.type_line and permanent.chosen_type is not None and permanent.chosen_type in card.type_line.partition("—")[2].split()
+            return "Creature" in card.type_line and permanent.chosen_type is not None and permanent.chosen_type in subtypes_of(card)
         if m := re.fullmatch(r"with mana value (\d+) or (greater|less)", term):
             return card.cmc >= int(m[1]) if m[2] == "greater" else card.cmc <= int(m[1])
         if m := re.fullmatch(r"with ([a-z]+) or ([a-z]+)", term):
@@ -3581,7 +3581,7 @@ class Game:
             return not any(s.hand for s in self.live_seats())
         if kind == "subject_land_type":  # Emeria Shepherd: "If that land is a Plains" (the land that entered)
             subject = subject or (self.resolving_item.subject if self.resolving_item is not None else None)  # (Koth: checked as it resolves)
-            return subject is not None and condition.what in subject.card.type_line.partition("\u2014")[2].split()
+            return subject is not None and condition.what in subtypes_of(subject.card)
         if kind == "different_powers":  # Coven: creatures you control with at least that many different powers
             return len({self.power(p) for p in seat.battlefield if "Creature" in p.card.type_line}) >= condition.count
         if kind == "source_monstrous":  # Fleecemane Lion: "As long as this creature is monstrous"
@@ -3848,7 +3848,7 @@ class Game:
                         continue
                 elif not _watch_type_matches(watch.kind, card):
                     continue
-                if watch.chosen and watcher.chosen_type not in card.type_line.partition("\u2014")[2].split():
+                if watch.chosen and watcher.chosen_type not in subtypes_of(card):
                     continue  # "of the chosen type": the type the watcher named as it entered
                 if watch.nth_each_turn and sum(turn == self.turn and _watch_type_matches(watch.kind, c)
                                                for turn, c in seat.cast_log) != watch.nth_each_turn:
@@ -4439,7 +4439,7 @@ class Game:
                             "source": source.card.name if source else None})
             if amount > 0 and "Creature" in target.card.type_line:  # Enrage (CR 120.2): any damage dealt to it, however much
                 self.trigger("damaged", target, _checked(self.controller_of(target)), subject=source, x=amount)  # x: "that much damage"
-                if "Dinosaur" in target.card.type_line:  # Wrathful Raptors
+                if "Dinosaur" in subtypes_of(target.card):  # Wrathful Raptors
                     owner = _checked(self.controller_of(target))
                     for watcher in list(owner.battlefield):
                         self.trigger("dinosaur_damaged", watcher, owner, subject=target, x=amount)
@@ -4492,7 +4492,7 @@ class Game:
         if (mod.spell and source is not None) or (mod.another and source is owner):
             return False
         qualities = source_qualities(card)
-        subtypes = card.type_line.partition("\u2014")[2].split()
+        subtypes = subtypes_of(card)
         return all(any(_COLOR_LETTERS.get(word, word.lower()) in qualities or word in subtypes for word in group) for group in mod.groups)
 
     def _damage_replaced(self, target: Seat | Permanent, amount: int, source: Permanent | None, combat: bool) -> tuple[int, int]:
@@ -5454,7 +5454,7 @@ class Game:
 
     def subtypes(self, permanent: Permanent) -> list[str]:
         """Its creature types: the printed ones, plus those an Aura gives it ("is an Angel in addition")."""
-        printed = permanent.card.type_line.partition("—")[2].split()
+        printed = subtypes_of(permanent.card)
         added = [buff.subtype for a in self._board_view().attached.get(id(permanent), ()) for buff in attached_abilities(a.card) if buff.subtype]
         return printed + added
 
@@ -6228,7 +6228,7 @@ class Game:
         the card is of the creature type `counter_if` (Essence Flux: "If it's a Spirit, ...": the card that returns, CR 400.7)."""
         owner = self.owner_of(target)
         card, before = target.transformed_from or target.real_card or target.card, len(owner.exile)  # a clone's own card is what goes
-        if counter_if and counter_if.lower() in card.type_line.partition("\u2014")[2].lower().split():
+        if counter_if and counter_if.lower() in [t.lower() for t in subtypes_of(card)]:
             counters += 1
         self.exile(target)
         if _is_token(card) or len(owner.exile) <= before:  # a token ceases to exist; a commander went to the command zone
@@ -6516,7 +6516,7 @@ class Game:
 
     def amass(self, seat: Seat, count: int, kind: str) -> None:
         """Amass N: N +1/+1 counters on an Army you control (a 0/0 black Army token first, if you control none); it is also `kind`."""
-        armies = [p for p in seat.battlefield if "Army" in p.card.type_line]
+        armies = [p for p in seat.battlefield if "Army" in subtypes_of(p.card)]
         if not armies:
             armies = self.create_tokens(seat, Card(name=f"{kind or 'Army'} Army", type_line="Token Creature \u2014 Army", colors=("B",),
                                                    power="0", toughness="0"), 1)
@@ -6551,7 +6551,7 @@ class Game:
         if source is None or not seat.library:
             return
         top = seat.library[0]
-        if source.chosen_type not in top.type_line.partition("\u2014")[2].split() or (creature and "Creature" not in top.type_line):
+        if source.chosen_type not in subtypes_of(top) or (creature and "Creature" not in top.type_line):
             return
         if seat.player.choose(REVEAL_CHOSEN_PROMPT(top.name), YES_NO) == 0:
             seat.library.pop(0)
@@ -7368,8 +7368,8 @@ class Game:
             return
         card = seat.library[0]
         seat.player.notify({"event": "look", "seat": seat.index, "cards": [card.name]})
-        kinds = set(card.type_line.partition("\u2014")[2].split()) if "Creature" in card.type_line or "Kindred" in card.type_line else set()
-        mine = set(self.subtypes(source) if self.on_battlefield(source) else source.card.type_line.partition("\u2014")[2].split())
+        kinds = set(subtypes_of(card)) if "Creature" in card.type_line or "Kindred" in card.type_line else set()
+        mine = set(self.subtypes(source) if self.on_battlefield(source) else subtypes_of(source.card))
         if not kinds & mine or seat.player.choose(KINSHIP_PROMPT(source.card.name), ["Reveal", "Don't reveal"]) != 0:
             return
         self.broadcast({"event": "revealed", "seat": seat.index, "card": card.name})
@@ -7746,9 +7746,9 @@ class Game:
             kind = "+1/+1" if "Creature" in permanent.card.type_line else "charge"
             counters[kind] = counters.get(kind, 0) + colors
         if (n := amplify_of(permanent.card)) is not None:  # Amplify (CR 702.38a): as it enters, reveal cards sharing a creature type
-            kinds = set(permanent.card.type_line.partition("\u2014")[2].split())
+            kinds = set(subtypes_of(permanent.card))
             sharing = [c for c in seat.hand if c is not permanent.card and ("Creature" in c.type_line or "Kindred" in c.type_line)
-                       and kinds & set(c.type_line.partition("\u2014")[2].split())]
+                       and kinds & set(subtypes_of(c))]
             shown = 0
             while sharing:  # one card at a time, the player's choice of which (a bot reveals them all, the first option)
                 pick = seat.player.choose(AMPLIFY_PROMPT(permanent.card.name), [c.name for c in sharing] + [AMPLIFY_DONE])
@@ -7768,7 +7768,7 @@ class Game:
         if extra_when_copy and permanent.real_card is not None and "Creature" in permanent.card.type_line:
             counters["+1/+1"] = counters.get("+1/+1", 0) + (x if extra_when_copy == "X" else int(extra_when_copy))  # Altered Ego, Spark Double, Moritte
         if "Creature" in permanent.card.type_line:  # Metallic Mimic: other creatures of the type it named come with a counter
-            kinds = permanent.card.type_line.partition("\u2014")[2].split()
+            kinds = subtypes_of(permanent.card)
             counters["+1/+1"] = counters.get("+1/+1", 0) + sum(
                 replacement_effects(p.card).enter_counter_chosen for p in seat.battlefield
                 if p.chosen_type is not None and p.chosen_type in kinds)
@@ -7928,7 +7928,7 @@ class Game:
         counts: dict[str, int] = {}
         for owned in [*seat.library, *seat.hand, *seat.graveyard, *seat.command_zone, *(p.card for p in seat.battlefield)]:
             if "Creature" in owned.type_line:
-                for kind in owned.type_line.partition("—")[2].split():
+                for kind in subtypes_of(owned):
                     counts[kind] = counts.get(kind, 0) + 1
         options = sorted(counts, key=lambda kind: (-counts[kind], kind)) or ["Human"]
         return options[seat.player.choose(CHOOSE_TYPE_PROMPT(card.name), options)]
@@ -8188,7 +8188,7 @@ class Game:
                 if watcher_seat is controller:
                     self.trigger("sacrifice_permanent", watcher, controller)
                 if watcher_seat is controller and not _is_token(permanent.card):  # "Whenever you sacrifice a nontoken Elemental"
-                    subtypes = permanent.card.type_line.partition("\u2014")[2].split()
+                    subtypes = subtypes_of(permanent.card)
                     for ability in self._triggers_of(watcher):
                         kind = re.match(r"Whenever you sacrifice a nontoken ([A-Z][a-z]+), ", ability.text)
                         if ability.event == "sacrifice_nontoken_type" and kind and kind[1] in subtypes:
@@ -8343,7 +8343,7 @@ class Game:
             return
         card = seat.library[0]
         self.broadcast({"event": "revealed", "seat": seat.index, "card": card.name})
-        types = set(card.type_line.partition("\u2014")[2].split()) if "Creature" in card.type_line else set()
+        types = set(subtypes_of(card)) if "Creature" in card.type_line else set()
         kindred = any(types & set(self.subtypes(p)) for p in seat.battlefield if "Creature" in p.card.type_line)
         if kindred and seat.player.choose(CAST_FREE_EXILED_PROMPT, [card.name, NONE_TAKEN]) == 0:
             self._cast(seat, card, seat.library, free=True)

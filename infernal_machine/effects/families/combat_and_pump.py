@@ -9,7 +9,7 @@ from typing import Any, TYPE_CHECKING
 
 from ...cards import Card
 from ...characteristics import Modifier
-from ...filters import has_type
+from ...filters import has_type, subtypes_of
 from ..common import HEXPROOF_FROM_COLOR, NOT_BLOCKED_BY, Quantity
 from ..targets import DEAD_SOURCE, PLAYER, PREVIOUS_TARGET, SOURCE, SUBJECT
 from .base import Condition
@@ -196,7 +196,7 @@ class DoubleStats:
 
     def resolve(self, game: Game, controller: Seat, target: Any) -> None:
         creatures = ([p for p in controller.battlefield if "Creature" in p.card.type_line
-                      and (not self.subtype or self.subtype in p.card.type_line.partition("\u2014")[2].split())]
+                      and (not self.subtype or self.subtype in subtypes_of(p.card))]
                      if self.each else [target] if target is not None else [])
         for _ in range(game.amount(self.times)):
             doubled = [(p, game.power(p) if self.power else 0, (game.toughness(p) or 0) if self.toughness else 0) for p in creatures]
@@ -468,7 +468,7 @@ class PumpEach:
         seats = game.live_seats() if self.everyone else game.opponents(controller) if self.opponents else [controller]
         for seat in seats:
             for permanent in list(seat.battlefield):
-                kinds = permanent.card.type_line.partition("\u2014")[2].split()
+                kinds = subtypes_of(permanent.card)
                 if (self.other and permanent is game.resolving_source) or (self.attacking and not game._in_state(permanent, "attacking")) \
                         or (self.with_counter and not permanent.counters.get(self.with_counter)):
                     continue

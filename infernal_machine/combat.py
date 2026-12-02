@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING, Any
 from .characteristics import Modifier, source_qualities
 from .effects import (copy_of, CANT_ATTACK, CANT_BE_BLOCKED, CANT_BLOCK, MUST_ATTACK, NOT_BLOCKED_BY, ONLY_BLOCKED_BY, Annihilate, MeleePump, PutCountersOnSource, TriggeredAbility, attack_tax_per_counter, attack_taxes, attached_abilities,
                       combat_restrictions)
-from .filters import parse_filter
+from .filters import parse_filter, subtypes_of
 from .mana import Cost, cost_of
 from .prompts import PromptKind
 
@@ -154,7 +154,7 @@ class Combat:
                             and (n := sum(kind[1] in self.game.subtypes(a.attacker) for a in self.attacks)):
                         self.game.trigger("type_attack", permanent, seat, x=n, text=ability.text)
             self.game.happened("tribe_attack", seat, *{kind.lower() for a in self.attacks
-                                                       for kind in a.attacker.card.type_line.partition("\u2014")[2].split()})
+                                                       for kind in subtypes_of(a.attacker.card)})
             if len(self.attacks) == 1:  # "Whenever you attack with a creature alone"; "Whenever this creature attacks alone"
                 self.game.happened("attack_alone", seat, subject=self.attacks[0].attacker)
                 self.game.trigger("attacks_alone", self.attacks[0].attacker, seat)

@@ -20,7 +20,7 @@ from .effects import (rules_statics, additional_land_mana, charge_mana, chosen_c
                       mana_bonus, counter_any_color, mana_by_amount, mana_by_count, mana_condition, mana_extra_cost, mana_life_condition, mana_life_cost, mana_life_types, mana_lines,
                       mana_exerts, mana_of_imprinted, mana_pain, mana_per_color, mana_skips_untap, mana_per_count, mana_restriction, mana_threshold, reflected_mana, restricted_mana,
                       tap_mana, with_granted_mana)
-from .filters import has_type, matches, parse_filter
+from .filters import has_type, matches, parse_filter, subtypes_of
 from .mana import GENERIC_ONLY, NOT_GENERIC, SNOW, Cost, parse_cost, pay
 
 if TYPE_CHECKING:
@@ -99,7 +99,7 @@ class ManaPayer:
         permanent chose as it entered when the ability says "of the chosen type"."""
         if spell is None or not parse_filter(limited.spell).matches(spell):
             return False
-        return not limited.chosen or source.chosen_type in spell.type_line.partition("\u2014")[2].split()
+        return not limited.chosen or source.chosen_type in subtypes_of(spell)
 
     def _restricted_units(self, seat: Seat, permanent: Permanent, limited) -> list[frozenset[str]]:
         """The mana a restricted ability makes for what is being paid for now, or nothing."""

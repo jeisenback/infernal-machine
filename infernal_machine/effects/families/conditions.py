@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, TYPE_CHECKING
 
+from ...filters import subtypes_of
 from ..targets import DEAD_SUBJECT, PLAYER, SOURCE, SOURCE_AND_SUBJECT, SUBJECT, binding, target_kind
 from .base import Condition
 if TYPE_CHECKING:
@@ -246,7 +247,7 @@ class MayPayCountersOnSubject:
             return
         item = game.resolving_item
         if game.pays_optional(controller, self.cost, item.card if item is not None else None):
-            game.put_counters(target, "+1/+1", 2 if self.subtype in target.card.type_line.partition("\u2014")[2].split() else 1)
+            game.put_counters(target, "+1/+1", 2 if self.subtype in subtypes_of(target.card) else 1)
 
 
 @dataclass(frozen=True)
