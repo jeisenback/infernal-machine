@@ -456,6 +456,7 @@ from .costs import (  # noqa: F401
     is_graveyard_permission_line,
     is_graveyard_permit_line,
     graveyard_permits,
+    grants_escape,
     GraveyardPermit,
     is_library_top_line,
     top_of_library,

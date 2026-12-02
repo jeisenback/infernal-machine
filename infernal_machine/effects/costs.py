@@ -723,7 +723,18 @@ def graveyard_permits(card: Card) -> tuple[GraveyardPermit, ...]:
 
 
 def is_graveyard_permit_line(line: str) -> bool:
-    return _ONCE_FROM_GRAVEYARD.fullmatch(line) is not None
+    return _ONCE_FROM_GRAVEYARD.fullmatch(line) is not None or _GRANTS_ESCAPE.fullmatch(line) is not None
+
+
+# Underworld Breach: every nonland card in its controller's graveyard may be cast with escape (CR 702.138), for its mana cost.
+_GRANTS_ESCAPE = re.compile(r"Each nonland card in your graveyard has escape\. The escape cost is equal to the card's mana cost plus exile "
+                            r"(a|one|two|three|four|five|six) other cards? from your graveyard\.")
+
+
+@lru_cache(maxsize=None)
+def grants_escape(card: Card) -> int | None:
+    """Underworld Breach: how many other cards the escape it gives exiles, or None if it gives none."""
+    return next((_number(m[1]) for line in rules_lines(card) if (m := _GRANTS_ESCAPE.fullmatch(line))), None)
 
 
 def fused(card: Card) -> Card | None:
