@@ -514,7 +514,7 @@ _COLOR_NAMES = "white|blue|black|red|green"
 _COLOR_LETTER = {"white": "W", "blue": "U", "black": "B", "red": "R", "green": "G"}
 
 
-_PROTECTION_FROM = (_COLOR_NAMES + "|everything|all colors|each color|monocolored|multicolored|creatures|artifacts|enchantments|instants"
+_PROTECTION_FROM = (_COLOR_NAMES + "|everything|all colors|each color that's not in your commander's color identity|each color|monocolored|multicolored|creatures|artifacts|enchantments|instants"
                     "|sorceries|planeswalkers")
 
 
@@ -539,7 +539,9 @@ def _protection_keywords(text: str) -> frozenset[str]:
 # What a source can be protected against: its color letters, its card types, and whether it is mono- or multicolored.
 _PROTECTION_TOKENS = {"everything": "everything", "monocolored": "monocolored", "multicolored": "multicolored",
                       "creatures": "creature", "artifacts": "artifact", "enchantments": "enchantment",
-                      "instants": "instant", "sorceries": "sorcery", "planeswalkers": "planeswalker"}
+                      "instants": "instant", "sorceries": "sorcery", "planeswalkers": "planeswalker",
+                      "each color that's not in your commander's color identity": "outside_identity"}  # Commander's Plate: the
+# colors are its controller's (Game.protected_from)
 
 
 def protection_tokens(keyword: str) -> frozenset[str]:

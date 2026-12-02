@@ -33,7 +33,7 @@ from .outcomes import (
 from .mana import is_mana_ability
 
 
-_EQUIP = re.compile(r"Equip (legendary creature )?((?:\{\d+\}|\{[WUBRGC]\})+)"
+_EQUIP = re.compile(r"Equip (legendary creature |commander )?((?:\{\d+\}|\{[WUBRGC]\})+)"
                     r"(\. This ability costs \{1\} less to activate for each color of the creature it targets\.)?")  # Dragonfire Blade
 
 
@@ -65,7 +65,8 @@ def is_reconfigure_line(line: str) -> bool:
 @lru_cache(maxsize=None)
 def equip_abilities(card: Card) -> tuple[ActivatedAbility, ...]:
     """Every "Equip {2}" and "Equip legendary creature {1}" line (Brotherhood Regalia has both)."""
-    return tuple(ActivatedAbility(line, (Attach("legendary creature you control" if m[1] else "creature you control"),),
+    kinds = {"legendary creature ": "legendary creature you control", "commander ": "commander you control"}  # Commander's Plate
+    return tuple(ActivatedAbility(line, (Attach(kinds.get(m[1] or "", "creature you control")),),
                                   mana_cost=m[2], sorcery_speed=True, equip=True, discount_target_colors=bool(m[3]))
                  for line in rules_lines(card) if (m := _EQUIP.fullmatch(line)))
 
