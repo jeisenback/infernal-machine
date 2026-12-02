@@ -721,7 +721,8 @@ from .families.free_casting import (  # noqa: F401
     CastAnyFromHandFree,
     CourtExileTopPlay,
 )
-from .families.tokens import (  # noqa: F401
+from .families.tokens import (
+    TokenAttackingEachOpponent,  # noqa: F401
     AttackerCreatesAttackingToken,
     AttackingTokens,
     CONTRACT_TEXT,
@@ -3639,6 +3640,9 @@ _TEMPLATES: list[tuple[re.Pattern, Callable[[re.Match], Any]]] = [
     (re.compile(rf"(?i:non)-((?-i:[A-Z][a-z]+)) creatures you control {_CHANGE}"),
      lambda m: PumpEach(_modifier(m, 2), subtype="non-" + m[1])),  # Return of the Wildspeaker
     (re.compile(r'for each opponent, create (.+) that attack that opponent this turn if able\.("?)', re.I), _attacking_tokens),
+    (re.compile(r"for each opponent, create (an? \d+/\d+ [^.]*? creature token) that's tapped and attacking that player"
+                r"(?: or a planeswalker they control)?\.", re.I),  # Adeline, Resplendent Cathar
+     lambda m: TokenAttackingEachOpponent(t[1]) if (t := _token(m[1])) and t[0] == 1 else None),
     (re.compile(r"they gain haste until end of turn\.", re.I), lambda m: _TheyGainHaste()),
     (re.compile(r"that token attacks this combat if able\.", re.I), lambda m: _TokenAttacksThisCombat()),  # Howlsquad Heavy
     (re.compile(r"exile them at the beginning of the next end step\.", re.I), lambda m: _ExileThemLater()),

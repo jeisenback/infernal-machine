@@ -1795,6 +1795,9 @@ The `effects` package reads an instant's or sorcery's rules text one sentence at
   - Commander's Plate: "protection from each color that's not in your commander's color identity" (an `outside_identity` protection
     token that `Game.protected_from` turns into the colors outside its controller's identity) and "Equip commander {3}" (the target kind
     "commander you control"; `tests/test_commanders_plate.py`).
+  - Adeline, Resplendent Cathar: "for each opponent, create a 1/1 ... token that's tapped and attacking that player or a planeswalker
+    they control" (`TokenAttackingEachOpponent`): one token per opponent, attacking that player (a planeswalker of theirs is not chosen
+    yet), never declared (CR 508.4; `tests/test_adeline.py`).
   - "Any number of target nonland permanents you control phase out." (Clever Concealment) is Guardian of Faith's `PhaseOut` with a wider
     target and without "other" (`tests/test_phase_out_permanents.py`, CR 702.26).
   - A player with hexproof or shroud (`tests/test_player_hexproof.py`, CR 702.11c, 702.18c): "You have hexproof." and "You have

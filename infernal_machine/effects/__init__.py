@@ -61,6 +61,7 @@ from .outcomes import (  # noqa: F401
     AttachAura,
     AttackingTokens,
     TokensJoinAttack,
+    TokenAttackingEachOpponent,
     Backup,
     BecomeCreature,
     BecomeMonarch,
