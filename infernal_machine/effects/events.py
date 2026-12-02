@@ -275,6 +275,8 @@ declare("creatures_combat_damage_players", re.compile(r"Whenever one or more cre
                                                   r"players, (.+)", re.I))  # Contaminant Grafter: once, however many players were hit
 declare("zero_power_combat_damage", re.compile(r"Whenever one or more creatures you control with base power 0 deal combat damage "
                                            r"to a player, (.+)", re.I))
+declare("pumped_combat_damage", re.compile(r"Whenever one or more creatures you control each with power greater than its base power deals? "
+                                           r"combat damage to a player, (.+)", re.I))  # Kutzil, Malamet Exemplar: combat.py
 declare("artifact_creatures_combat_damage", re.compile(r"Whenever one or more artifact creatures you control deal combat damage to a "
                                                    r"player, (.+)", re.I))  # Thopter Spy Network
 declare("tokens_combat_damage", re.compile(r"Whenever one or more creature tokens you control deal combat damage to a player, "

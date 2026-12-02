@@ -5623,6 +5623,9 @@ class Game:
     def toughness(self, permanent: Permanent) -> int | None:
         return characteristics.toughness(permanent, self.modifiers(permanent))
 
+    def base_power(self, permanent: Permanent) -> int:
+        return characteristics.base_power(permanent, self.modifiers(permanent))
+
     def has_keyword(self, permanent: Permanent, keyword: str) -> bool:
         """Printed or granted ("gains flying until end of turn", "Creatures you control have haste")."""
         mods = self.modifiers(permanent)

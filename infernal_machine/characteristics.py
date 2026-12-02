@@ -67,6 +67,11 @@ def power(permanent: Permanent, modifiers: Iterable[Modifier] = ()) -> int:
     return (_base(permanent.card.power, modifiers, 0) or 0) + _counter_bonus(permanent, 0) + sum(m.power for m in modifiers)
 
 
+def base_power(permanent: Permanent, modifiers: Iterable[Modifier] = ()) -> int:
+    """Its base power (CR 208.1): printed, or as set by an effect ("has base power and toughness 3/3"); not counters nor bonuses."""
+    return _base(permanent.card.power, list(modifiers), 0) or 0
+
+
 def toughness(permanent: Permanent, modifiers: Iterable[Modifier] = ()) -> int | None:
     """Current toughness, or None if it isn't a creature or its printed toughness isn't a number ("*")."""
     if "Creature" not in permanent.card.type_line:
