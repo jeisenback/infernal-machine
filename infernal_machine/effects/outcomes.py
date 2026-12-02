@@ -1617,8 +1617,9 @@ def _if_flip(m: re.Match) -> Any:
 
 def _if_you_do(m: re.Match) -> Any:
     inner = _parse([m[1][:1].upper() + m[1][1:] + "."])
-    if inner and len(inner) > 1 and all(isinstance(e, (Draw, CreateTokens, DefineX)) for e in inner):  # "draw a card and create a Treasure token"
-        # (Ruthless Technomancer: "create a number of Treasure tokens equal to that creature's power": X, then the tokens)
+    if inner and len(inner) > 1 and all(isinstance(e, (Draw, CreateTokens, DefineX, GainLife)) for e in inner):  # "draw a card and create a Treasure token"
+        # (Ruthless Technomancer: "create a number of Treasure tokens equal to that creature's power": X, then the tokens;
+        # Disciple of Freyalise: "you gain X life and draw X cards, where X is that creature's power")
         return _IfYouDo(tuple(inner))
     return _IfYouDo(inner[0]) if inner and len(inner) == 1 and isinstance(inner[0], (BecomePrepared, SearchForLands)) else None
 
