@@ -1787,6 +1787,9 @@ The `effects` package reads an instant's or sorcery's rules text one sentence at
   - Underworld Breach: "Each nonland card in your graveyard has escape. The escape cost is equal to the card's mana cost plus exile three
     other cards from your graveyard." (`grants_escape`): `Game.graveyard_casts_for` adds an Escape cast for the card's mana cost while
     its controller has the Breach (CR 702.138; `tests/test_underworld_breach.py`).
+  - Kutzil, Malamet Exemplar: "Whenever one or more creatures you control each with power greater than its base power deals combat damage
+    to a player" (`pumped_combat_damage`, from combat.py once per player hit); base power is `Game.base_power` (printed, or set by an
+    effect; CR 208.1), so a counter or a bonus counts and a new base does not (`tests/test_kutzil.py`).
   - "Any number of target nonland permanents you control phase out." (Clever Concealment) is Guardian of Faith's `PhaseOut` with a wider
     target and without "other" (`tests/test_phase_out_permanents.py`, CR 702.26).
   - A player with hexproof or shroud (`tests/test_player_hexproof.py`, CR 702.11c, 702.18c): "You have hexproof." and "You have

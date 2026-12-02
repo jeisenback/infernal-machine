@@ -418,6 +418,8 @@ class Combat:
                 if zero_power:
                     self.game.trigger("zero_power_combat_damage", permanent, hitter, subject=zero_power[0],
                                       x=sum(dealt[key][id(s)] for s in zero_power))
+                if pumped := [s for s in sources if self.game.power(s) > self.game.base_power(s)]:  # Kutzil: a counter or a bonus on it
+                    self.game.trigger("pumped_combat_damage", permanent, hitter, subject=pumped[0])
                 if any(s.card.type_line.startswith("Token") for s in sources):
                     self.game.trigger("tokens_combat_damage", permanent, hitter, subject=sources[0])
                 if artifacts := [s for s in sources if "Artifact" in s.card.type_line.partition("\u2014")[0]]:
