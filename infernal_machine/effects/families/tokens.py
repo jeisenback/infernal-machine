@@ -358,3 +358,15 @@ class Conjure:
 
     def resolve(self, game: Game, controller: Seat, target: Any) -> None:
         game.conjure(controller, self.name)
+
+
+@dataclass(frozen=True)
+class TokenAttackingEachOpponent:
+    """Adeline, Resplendent Cathar: "for each opponent, create a 1/1 white Human creature token that's tapped and attacking that player or a
+    planeswalker they control." One token per opponent, attacking that player (a planeswalker of theirs is not chosen); never declared, so
+    attack triggers don't see it (CR 508.4)."""
+    token: Card
+
+    def resolve(self, game: Game, controller: Seat, target: Any) -> None:
+        for opponent in game.opponents(controller):
+            game.token_attacking(controller, self.token, opponent)
