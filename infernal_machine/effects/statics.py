@@ -619,8 +619,24 @@ def is_choose_basic_type_line(line: str) -> bool:
     return _CHOOSE_BASIC_TYPE.fullmatch(line) is not None
 
 
+_GRANTS_TYPES = re.compile(r"Creatures you control are (every creature type|the chosen type in addition to their other types)\. The same is true "
+                           r"for creature spells you control and creature cards you own that aren't on the battlefield\.")
+
+
+@lru_cache(maxsize=None)
+def granted_creature_types(card: Card) -> str | None:
+    """Maskwood Nexus: "Creatures you control are every creature type. The same is true for creature spells you control and creature
+    cards you own that aren't on the battlefield." ("every"); Arcane Adaptation: "... are the chosen type in addition to their other
+    types. ..." ("chosen")."""
+    for line in rules_lines(card):
+        if m := _GRANTS_TYPES.fullmatch(line):
+            return "every" if m[1] == "every creature type" else "chosen"
+    return None
+
+
 def is_chosen_self_line(line: str) -> bool:
-    return _CHOSEN_SELF.fullmatch(line) is not None or _CHOSEN_LAND_SELF.fullmatch(line) is not None
+    """It is the chosen type, or it makes the creatures of its controller a type (Maskwood Nexus, Arcane Adaptation)."""
+    return _CHOSEN_SELF.fullmatch(line) is not None or _CHOSEN_LAND_SELF.fullmatch(line) is not None or _GRANTS_TYPES.fullmatch(line) is not None
 
 
 @lru_cache(maxsize=None)

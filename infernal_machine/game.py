@@ -32,13 +32,15 @@ from .zones import (CAST_PLOTTED, PLOT, PLOTTED, CAST_EXILE, CAST_GRAVEYARD, CAS
 from .effects.common import colors_spent
 from .effects import (HEXPROOF_FROM_COLOR, instant_loyalty, vehicle_crew, devotion_god, exiled_abilities_kind, opposes_searches, CastEncodedCopy, apply_copy_changes, copy_of, CopyChanges, Draw, EVENTS, Quantity, MorphCost, ReturnWithCounter, heard_on, morph_of, is_room, room_view, rules_lines, CANT_ATTACK, CANT_BLOCK, CANT_CREW, LOSES_ALL, NO_ACTIVATING, NO_ACTIVATING_NONMANA, NO_ACTIVATING_TAP, NO_UNTAP, PROTECTION_CHOSEN, ActivatedAbility, NinjutsuEnter, AlternativeCost, AttachAura, EntersTapped, GiveBack, Modal,
                       activates_as_though_haste, Amount, Condition, GraveyardCast, MassFilter, TriggeredAbility, WardCounter,
-                      replacement_effects, temporary_clone_keyword, is_class, class_view, is_leveler, leveler_view, keeps_its_protection_aura, spares_your_attachments, granted_triggers, is_clone_line, copies_per_sacrifice, graveyard_statics, aura_controls, saga_chapters, granted_abilities, group_activated_grants, untaps_in_other_untap_steps, suspend_of, clone_rule, CloneRule, chooses_card_name, chooses_siege_mode, heals_before_damage, equip_target_discount, free_first_equip, free_equip_while, storied, your_turn_creature, chooses_creature_type, chooses_basic_land_type, enters_by_discarding_land, is_chosen_type_itself, annihilator_of, toxic_of, dredge_of, day_night_face, ninjutsu_of, sneak_of, foretell_of, plot_of, disturb_of, gift_of, FISH, OCTOPUS, SQUIRREL, PayToReturnSelf, ReturnThisFromGraveyard, Backup, encore_cost, embalm_cost, eternalize_cost, eternalize_discards, unearth_cost, damage_prevention, damage_modifiers, DamageModifier, rules_statics, CLUE, FOOD, TREASURE, madness_cost, miracle_cost, fused, bestow_aura, line_effects, ThroneOfTheDeadThree, activated_abilities, cycling, hand_abilities, chooses_color, color_choice_excludes, may_skip_untap, kicked_effects, attached_abilities, aura_kind, enters_tapped_rule, reconfigure_cost, cumulative_upkeep, devour, echo_cost, reanimation_aura, enters_prepared, enters_with_counters, unleashes, riots, amplify_of, has_sunburst, extra_votes, graveyard_casts, is_aftermath, graveyard_permission, top_of_library, TopOfLibrary, grants_escape, CastExiledCopy, no_max_hand_size, begins_on_battlefield, begins_with_luck, hand_size_counter, power_toughness_amount, players_have_no_max_hand, entering_counters_amount,
+                      replacement_effects, temporary_clone_keyword, is_class, class_view, is_leveler, leveler_view, keeps_its_protection_aura, spares_your_attachments, granted_triggers, is_clone_line, copies_per_sacrifice, graveyard_statics, aura_controls, saga_chapters, granted_abilities, group_activated_grants, untaps_in_other_untap_steps, suspend_of, clone_rule, CloneRule, chooses_card_name, chooses_siege_mode, heals_before_damage, equip_target_discount, free_first_equip, free_equip_while, storied, your_turn_creature, chooses_creature_type, granted_creature_types, chooses_basic_land_type, enters_by_discarding_land, is_chosen_type_itself, annihilator_of, toxic_of, dredge_of, day_night_face, ninjutsu_of, sneak_of, foretell_of, plot_of, disturb_of, gift_of, FISH, OCTOPUS, SQUIRREL, PayToReturnSelf, ReturnThisFromGraveyard, Backup, encore_cost, embalm_cost, eternalize_cost, eternalize_discards, unearth_cost, damage_prevention, damage_modifiers, DamageModifier, rules_statics, CLUE, FOOD, TREASURE, madness_cost, miracle_cost, fused, bestow_aura, line_effects, ThroneOfTheDeadThree, activated_abilities, cycling, hand_abilities, chooses_color, color_choice_excludes, may_skip_untap, kicked_effects, attached_abilities, aura_kind, enters_tapped_rule, reconfigure_cost, cumulative_upkeep, devour, echo_cost, reanimation_aura, enters_prepared, enters_with_counters, unleashes, riots, amplify_of, has_sunburst, extra_votes, graveyard_casts, is_aftermath, graveyard_permission, top_of_library, TopOfLibrary, grants_escape, CastExiledCopy, no_max_hand_size, begins_on_battlefield, begins_with_luck, hand_size_counter, power_toughness_amount, players_have_no_max_hand, entering_counters_amount,
                       SacrificeSelf,
                       printed_protection, protection_tokens, ward_cost, ward_fields,
                       filter_mana_ability, mana_spent_trigger, spell_effects, static_abilities, target_kind,
                       triggered_abilities, binding)
 from .effects.targets import DEAD_SOURCE, DEAD_SUBJECT, PLAYER, PREVIOUS_TARGET, SOURCE, SOURCE_AND_SUBJECT, SUBJECT
 from .undercity import ROOMS, START
+from . import filters
+from .creature_types import CREATURE_TYPES
 from .filters import has_type, parse_filter, subtypes_of
 from .mana import Cost, cost_of, parse_cost
 from .payment import ManaPayer, ManaSource, Payment
@@ -320,6 +322,9 @@ HIDEAWAY_PLAY_PROMPT = PromptKind("hideaway_play", "Play the hidden card for fre
 UNTAP_PROMPT = PromptKind("untap", "Untap during your untap step: ")  # followed by the permanent's name; options: "Untap", "Leave tapped"
 TAP_OR_UNTAP_PROMPT = PromptKind("tap_or_untap", "Tap or untap ")  # followed by the creature's name
 POISON_LIMIT = 10  # CR 704.5c
+
+
+_EVERY_TYPE = frozenset(t.lower() for t in CREATURE_TYPES)  # Maskwood Nexus
 
 
 class _Epoch:
@@ -804,6 +809,9 @@ class Game:
         self.pending: list[PendingTrigger] = []  # triggered, not yet on the stack
         self.delayed: list[DelayedTrigger] = []  # "Until end of turn, whenever ..." abilities that are set up (CR 603.7)
         self._view: _BoardView | None = None  # see _board_view
+        self._grants: list[tuple[Seat, frozenset[str]]] = []  # see _granted_types
+        self._grants_epoch = -1
+        filters.type_grants = None  # (a game before this one may have left its own)
         self.extra_turns: list[int] = []  # seats that take an extra turn next; the last one asked for goes first
         self.no_attacks_turn = -1  # Orim's Chant, kicked: "Creatures can't attack this turn."
         self._plan: list[str] = list(STEPS)  # the steps of the current turn, extended by extra combat phases
@@ -5492,7 +5500,31 @@ class Game:
                     attached.setdefault(id(permanent.attached_to), []).append(permanent)
         # (building a graveyard source above moved the counter; the view is stamped with it now, after that)
         self._view = view = _BoardView(_Epoch.n, self._identity_key() if self.verify_views else None, sources, stripped, attached, controller)
+        if any(granted_creature_types(p.card) for s in self.seats for p in s.battlefield):  # Maskwood Nexus: every type check asks
+            filters.type_grants = self._granted_types
+        elif filters.type_grants == self._granted_types:
+            filters.type_grants = None
         return view
+
+    def _granted_types(self, card: Card) -> frozenset[str]:
+        """The creature types a permanent gives `card` beyond its own (lowercase), in whatever zone it is (CR 613.1d): Maskwood Nexus
+        every one, Arcane Adaptation the one chosen, to the creatures its controller controls, the creature spells they control and the
+        creature cards they own that aren't on the battlefield. A card is found by identity; the same card object in two players' zones
+        (only in tests) takes what either is given."""
+        if self._grants_epoch != _Epoch.n:
+            self._grants_epoch = _Epoch.n
+            self._grants = [(seat, _EVERY_TYPE if kind == "every" else frozenset({_checked(p.chosen_type).lower()}))
+                            for seat in self.seats for p in seat.battlefield
+                            if (kind := granted_creature_types(p.card)) and (kind == "every" or p.chosen_type)]
+        if not self._grants or "Creature" not in card.type_line:
+            return frozenset()
+        found: frozenset[str] = frozenset()
+        for seat, types in self._grants:
+            if any(p.card is card for p in seat.battlefield) or any(item.card is card and item.ability is None and item.controller is seat
+                                                                    for item in self.stack) \
+                    or any(c is card for zone in (seat.hand, seat.library, seat.graveyard, seat.exile, seat.command_zone) for c in zone):
+                found |= types
+        return found
 
     def modifiers(self, permanent: Permanent) -> list[Modifier]:
         """Everything currently changing a permanent: its "until end of turn" effects, plus

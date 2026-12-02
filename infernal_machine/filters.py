@@ -18,6 +18,13 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from functools import lru_cache
+from typing import Any, Callable
+
+from .creature_types import CREATURE_TYPES
+
+# Set by a game while a permanent there changes the creature types of cards wherever they are (Maskwood Nexus, Arcane Adaptation):
+# the types it gives a card beyond its own, lowercase. None (the usual case) costs a check nothing.
+type_grants: Callable[[Any], frozenset[str]] | None = None
 
 COLOR_LETTER = {"white": "W", "blue": "U", "black": "B", "red": "R", "green": "G"}
 PERMANENT_TYPES = frozenset({"artifact", "battle", "creature", "enchantment", "land", "planeswalker"})
@@ -43,6 +50,8 @@ class Alternative:
 
     def matches(self, card) -> bool:
         words, subtypes = _words(card.type_line)
+        if type_grants is not None and (granted := type_grants(card)):
+            words, subtypes = words | granted, subtypes | granted
         if self.permanent and not (PERMANENT_TYPES & words):
             return False
         if any(word not in words and not (word == "outlaw" and subtypes & _OUTLAWS) for word in self.needs) \
@@ -234,7 +243,14 @@ def matches(kind: str, card) -> bool:
 def subtypes_of(card) -> list[str]:
     """A card's subtypes ("Elf Druid": Elf, Druid). Every check of which creature types a card has reads them here or through a filter
     (`_words`), so that an effect that changes a card's creature types changes them for every check."""
-    return card.type_line.partition("\u2014")[2].split()
+    printed = card.type_line.partition("\u2014")[2].split()
+    if type_grants is not None and (granted := type_grants(card)):
+        have = {t.lower() for t in printed}
+        printed += sorted(_TYPE_NAMES[t] for t in granted if t not in have)
+    return printed
+
+
+_TYPE_NAMES = {t.lower(): t for t in CREATURE_TYPES}
 
 
 def has_type(card, kind: str) -> bool:
