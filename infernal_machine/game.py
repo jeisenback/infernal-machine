@@ -3964,6 +3964,9 @@ class Game:
             return [(f"{'Ability' if i.ability else 'Spell'}: {i.card.name} (seat {i.controller.index})", i) for i in self.stack
                     if (not lone or self._lone_target(i) is not None)
                     and wanted(i, i.targets[_checked(self._lone_target(i))] if lone else None, me)]
+        if kind == "commander you control":  # Commander's Plate: "Equip commander" (a commander creature of the caster's)
+            return [(self.label(p), p) for p in caster.battlefield if "Creature" in p.card.type_line and p.card.name in caster.commander_names
+                    and p.card.name != caster.signature and not self.protected_from(p, colors)]
         if kind == "triggered ability you control":  # Strionic Resonator
             return [(f"Ability: {i.card.name} (seat {i.controller.index})", i) for i in self.stack
                     if isinstance(i.ability, TriggeredAbility) and i.controller is caster]
@@ -4158,6 +4161,8 @@ class Game:
             for keyword in modifier.keywords:
                 if keyword.startswith("protection from "):
                     held |= protection_tokens(keyword)
+        if "outside_identity" in held and (controller := self.controller_of(permanent)) is not None:  # Commander's Plate
+            held |= set("WUBRG") - set(controller.color_identity)
         return "everything" in held or bool(held & colors)
 
     def is_legal_target(self, kind: str, target: Any, caster: Seat, colors: frozenset[str] = frozenset()) -> bool:

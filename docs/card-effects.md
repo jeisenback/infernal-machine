@@ -1792,6 +1792,9 @@ The `effects` package reads an instant's or sorcery's rules text one sentence at
     effect; CR 208.1), so a counter or a bonus counts and a new base does not (`tests/test_kutzil.py`).
   - Disciple of Freyalise: "you may sacrifice another creature. If you do, you gain X life and draw X cards, where X is that creature's
     power." (life gain joins draws and tokens in what "If you do" may do; `tests/test_disciple_of_freyalise.py`).
+  - Commander's Plate: "protection from each color that's not in your commander's color identity" (an `outside_identity` protection
+    token that `Game.protected_from` turns into the colors outside its controller's identity) and "Equip commander {3}" (the target kind
+    "commander you control"; `tests/test_commanders_plate.py`).
   - "Any number of target nonland permanents you control phase out." (Clever Concealment) is Guardian of Faith's `PhaseOut` with a wider
     target and without "other" (`tests/test_phase_out_permanents.py`, CR 702.26).
   - A player with hexproof or shroud (`tests/test_player_hexproof.py`, CR 702.11c, 702.18c): "You have hexproof." and "You have
