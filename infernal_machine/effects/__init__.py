@@ -356,6 +356,7 @@ from .statics import (  # noqa: F401
     is_choose_type_line,
     is_choose_basic_type_line,
     is_chosen_self_line,
+    granted_creature_types,
     is_chosen_type_itself,
     is_class,
     is_clone_line,

@@ -640,6 +640,12 @@ The `effects` package reads an instant's or sorcery's rules text one sentence at
     but changes nothing, since no player here uses the information. Not read: playing lands or casting spells from the top of
     the library (Oracle of Mul Daya), the Class level that adds a land drop (Druid Class), "chosen type in addition to its other
     types" (Roaming Throne).
+  - Creature types in every zone (Maskwood Nexus, Arcane Adaptation, Leyline of Transformation): "Creatures you control are
+    every creature type" or "... are the chosen type in addition to their other types. The same is true for creature spells you
+    control and creature cards you own that aren't on the battlefield." While one is on the battlefield, every type check (a
+    filter, `filters.subtypes_of`) adds those types to its controller's creatures, the creature spells they control and the
+    creature cards they own elsewhere: a lord pumps them, a search for an Elf card finds them. An opponent's creature or card,
+    and a card that isn't a creature, keep their own types.
   - Channel lands (#200): "Channel — {cost}, Discard this card: ..." is an ability used from the hand at any time, and
     "This ability costs {1} less to activate for each legendary creature you control" lowers only the generic part of the cost
     (Boseiju, Eiganjo, Otawara, Sokenzan, Takenuma). Their effects needed targets "attacking or blocking creature", "artifact,
