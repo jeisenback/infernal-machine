@@ -9,6 +9,7 @@ decklist file and the engine check. `deckbuilder_web.py` serves it to the page `
 from __future__ import annotations
 
 import os
+import sys
 import re
 import tempfile
 from collections.abc import Iterable, Mapping, Sequence
@@ -350,3 +351,47 @@ def deck_state(build: Build, index: dict[str, Entry]) -> dict:
             "playable": sum(1 for e in [build.commander, *(index[n] for n in build.cards)] if e.playable),
             "groups": {g: {"target": targets.get(g), "cards": [card_json(index[n], words) for n in groups[g]]} for g in GROUPS},
             "suggest_role": suggest_role(build, index), "can_undo": build.can_undo()}
+
+
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+    import webbrowser
+
+    from .deckbuilder_web import BuilderServer, Session
+    from .pool import fetch_pool
+
+    parser = argparse.ArgumentParser(prog="python -m infernal_machine.deckbuilder", description=(__doc__ or "").split("\n\n")[0])
+    parser.add_argument("deck", nargs="?", metavar="DECKFILE", help="a decklist to open and save to (default: decks/<commander>.txt)")
+    parser.add_argument("--pool", default=".cache/commander_pool.json", help="the cached Commander card pool (Scryfall JSON)")
+    parser.add_argument("--refresh", action="store_true", help="download the card pool again (it is otherwise used whatever its age)")
+    parser.add_argument("--port", type=int, default=8766, help="the local port the page is served on")
+    parser.add_argument("--workers", type=int, default=os.cpu_count() or 1, help="processes that read the cards at the start")
+    parser.add_argument("--no-browser", action="store_true", help="don't open the page in your browser")
+    args = parser.parse_args(argv)
+    if args.refresh or not os.path.exists(args.pool):
+        print(f"Downloading the Commander card pool from Scryfall to {args.pool} (a few minutes, once)...")
+    path = Path(args.deck) if args.deck else None
+
+    def load() -> dict[str, Entry]:
+        return build_index(fetch_pool(args.pool, max_age_days=0 if args.refresh else float("inf")), args.workers)
+
+    session = Session(load, path)
+    try:
+        server = BuilderServer(session, port=args.port)
+    except OSError as err:
+        print(f"Couldn't serve the page on port {args.port}: {err}", file=sys.stderr)
+        return 1
+    print(f"The deck builder is at {server.url} (Ctrl-C to quit)")
+    if not args.no_browser:
+        webbrowser.open(server.url)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

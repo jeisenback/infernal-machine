@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deck builder</title>
+<style>
+  :root { --bg: #14161a; --panel: #1c1f24; --line: #2a2e35; --text: #e8e6e1; --dim: #a9adb5; --accent: #7dd3c0;
+          --accent-bg: #1f3b36; --warn: #f0b46c; --warn-bg: #3b2f1f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, sans-serif; }
+  button, input { font: inherit; color: inherit; }
+  button { background: var(--line); border: 0; border-radius: 8px; padding: 8px 12px; cursor: pointer; min-height: 36px; }
+  button.on { background: var(--accent-bg); color: var(--accent); }
+  input { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  label { color: var(--dim); font-size: 13px; display: block; margin-bottom: 4px; }
+  .dim { color: var(--dim); font-size: 13px; }
+  .error { color: var(--warn); }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 24px; border-bottom: 1px solid var(--line); }
+  header h1 { margin: 0; font-size: 20px; }
+  main { padding: 24px; }
+  .start { max-width: 720px; display: grid; gap: 18px; }
+  .colors { display: flex; gap: 6px; }
+  .board { display: flex; flex-wrap: wrap; min-height: calc(100vh - 66px); }
+  .deck { flex: 999 1 560px; min-width: 0; padding: 20px 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; align-content: start; align-items: start; }
+  .side { flex: 1 1 360px; border-left: 1px solid var(--line); padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+  .group { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+  .group h2 { margin: 0; font-size: 14px; display: flex; justify-content: space-between; }
+  .short { color: var(--warn); } .full { color: var(--accent); }
+  .bar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; } .bar div { height: 4px; background: var(--accent); }
+  .card { display: flex; justify-content: space-between; gap: 8px; align-items: center; text-align: left; width: 100%; background: transparent; padding: 4px 6px; min-height: 30px; }
+  .card:hover, .card:focus { background: var(--line); }
+  .tag { font-size: 11px; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+  .fit { background: var(--accent-bg); color: var(--accent); } .unplayable { background: var(--warn-bg); color: var(--warn); }
+  .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  .row .name { font-weight: 600; } .row .add { width: 44px; height: 44px; font-size: 18px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  pre { white-space: pre-wrap; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: 12px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div><h1 id="title">Deck builder</h1><span class="dim" id="subtitle"></span></div>
+  <div class="filters" id="counts" hidden>
+    <span class="dim" id="size"></span><span class="dim" id="playable"></span>
+    <button id="undo" type="button">Undo</button>
+    <button id="check" type="button">Test it in the engine</button>
+  </div>
+</header>
+
+<main id="loading"><p id="loading-text">Loading the cards (about half a minute the first time this session)...</p></main>
+
+<main id="start" hidden>
+  <div class="start">
+    <div>
+      <label for="commander">Commander</label>
+      <input id="commander" placeholder="Exact name, or leave empty and press Find commanders" style="width: 100%">
+    </div>
+    <div>
+      <span class="dim">Colors</span>
+      <div class="colors" id="colors"></div>
+    </div>
+    <div>
+      <label for="theme">Theme words (comma separated)</label>
+      <input id="theme" placeholder="tokens, sacrifice" style="width: 100%">
+    </div>
+    <div class="filters"><button id="go" type="button" class="on">Start</button><button id="find" type="button">Find commanders</button></div>
+    <p class="error" id="start-error"></p>
+    <div id="leaders"></div>
+    <div>
+      <label for="open-path">Or open a decklist file</label>
+      <div class="filters"><input id="open-path" placeholder="decks/My deck.txt" style="flex: 1"><button id="open" type="button">Open</button></div>
+    </div>
+  </div>
+</main>
+
+<div class="board" id="board" hidden>
+  <section class="deck" id="groups" aria-label="The deck so far"></section>
+  <aside class="side">
+    <label for="q">Search any card</label>
+    <input id="q" placeholder="Name or rules text">
+    <div class="filters">
+      <label for="role" style="margin: 0">Role</label>
+      <select id="role" style="background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px">
+        <option value="">any</option><option value="ramp">ramp</option><option value="card advantage">card advantage</option>
+        <option value="targeted disruption">targeted disruption</option><option value="mass disruption">mass disruption</option>
+      </select>
+      <button id="fits" type="button" aria-pressed="false">Fits theme</button>
+      <label for="mv" style="margin: 0">Mana value up to</label><input id="mv" type="number" min="0" style="width: 64px">
+    </div>
+    <p class="error" id="board-error"></p>
+    <div class="dim" id="list-title"></div>
+    <div id="list" style="display: flex; flex-direction: column; gap: 8px"></div>
+    <div id="check-panel" hidden><h2 style="font-size: 15px">Engine check</h2><div id="check-body"></div></div>
+  </aside>
+</div>
+
+<script>
+const GROUPS = [["ramp", "Ramp"], ["card advantage", "Card advantage"], ["targeted disruption", "Targeted disruption"],
+                ["mass disruption", "Mass disruption"], ["theme", "Theme"], ["lands", "Lands"], ["other", "Other"]];
+const COLORS = {W: "White", U: "Blue", B: "Black", R: "Red", G: "Green"};
+const $ = (id) => document.getElementById(id);
+let state = null, showingLands = false, fitsOnly = false, chosenColors = new Set();
+
+async function api(method, path, body) {
+  const response = await fetch(path, {method, headers: body ? {"Content-Type": "application/json"} : {},
+                                       body: body ? JSON.stringify(body) : undefined});
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || (data.ready === false ? "Still loading the cards" : response.statusText));
+  return data;
+}
+
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === "class") node.className = v; else if (k.startsWith("on")) node.addEventListener(k.slice(2), v); else node.setAttribute(k, v);
+  }
+  for (const child of children) if (child != null) node.append(child);
+  return node;
+}
+
+function tags(card) {
+  return [card.fit ? el("span", {class: "tag fit"}, "fits theme") : null,
+          card.playable ? null : el("span", {class: "tag unplayable"}, "engine can't play yet")];
+}
+
+function describe(card) { return `${card.name} ${card.mana_cost}\n${card.type_line}\n\n${card.oracle_text}`; }
+
+function show(id) { for (const v of ["loading", "start", "board"]) $(v).hidden = v !== id; $("counts").hidden = id !== "board"; }
+
+function render(next) {
+  state = next;
+  show("board");
+  const c = state.commander;
+  $("title").textContent = c.name;
+  $("subtitle").textContent = [c.mana_cost, state.words.length ? "Theme: " + state.words.join(", ") : ""].filter(Boolean).join("  ");
+  $("size").textContent = `${state.size} / 100 cards`;
+  $("playable").textContent = `${state.playable} of ${state.size} playable by the engine`;
+  $("undo").disabled = !state.can_undo;
+  const groups = $("groups");
+  groups.replaceChildren();
+  for (const [key, label] of GROUPS) {
+    const g = state.groups[key], have = g.cards.length;
+    const count = g.target ? `${have} / ${g.target}` : String(have);
+    const box = el("div", {class: "group"},
+      el("h2", {}, el("span", {}, label), el("span", {class: g.target && have < g.target ? "short" : "full"}, count)));
+    if (g.target) {
+      const bar = el("div", {class: "bar"}, el("div", {}));
+      bar.firstChild.style.width = Math.min(100, Math.round(have / g.target * 100)) + "%";
+      box.append(bar);
+    }
+    const copies = new Map();
+    for (const card of g.cards) copies.set(card.name, {card, n: (copies.get(card.name)?.n || 0) + 1});
+    for (const {card, n} of copies.values()) {
+      box.append(el("button", {type: "button", class: "card", title: describe(card) + "\n\nClick to remove one",
+                               "aria-label": `Remove ${n > 1 ? "one " : ""}${card.name}`, onclick: () => change("/remove", {name: card.name})},
+                    el("span", {}, n > 1 ? `${n} ${card.name}` : card.name), el("span", {}, ...tags(card))));
+    }
+    if (key === "lands") box.append(el("button", {type: "button", onclick: showLands}, "Fill lands"));
+    groups.append(box);
+  }
+  refreshList();
+}
+
+async function change(path, body) {
+  $("board-error").textContent = "";
+  try { render(await api("POST", path, body)); } catch (err) { $("board-error").textContent = err.message; }
+}
+
+function row(card, reason) {
+  return el("div", {class: "row", title: describe(card)},
+    el("div", {style: "min-width: 0"}, el("div", {class: "name", tabindex: "0"}, card.name),
+       el("div", {class: "dim"}, reason || `${card.type_line}  ${card.mana_cost}`), el("div", {}, ...tags(card))),
+    el("button", {type: "button", class: "add", "aria-label": `Add ${card.name}`, onclick: () => change("/add", {name: card.name})}, "+"));
+}
+
+async function refreshList() {
+  const list = $("list");
+  try {
+    const q = $("q").value.trim(), role = $("role").value, mv = $("mv").value;
+    if (showingLands) {
+      const lands = await api("GET", "/lands");
+      $("list-title").textContent = "Lands that make your colors";
+      const basics = el("div", {class: "filters"}, el("label", {for: "basics", style: "margin: 0"}, "Basics to add"),
+        el("input", {id: "basics", type: "number", min: "0", value: String(Math.max(0, 38 - state.groups.lands.cards.length - lands.length)), style: "width: 64px"}),
+        el("button", {type: "button", onclick: () => change("/basics", {count: Number($("basics").value)})}, "Add basics"),
+        el("button", {type: "button", onclick: () => { showingLands = false; refreshList(); }}, "Back to suggestions"));
+      list.replaceChildren(basics, ...lands.map((c) => row(c)));
+    } else if (q || role || mv || fitsOnly) {
+      const params = new URLSearchParams({q, role, mv, fits: fitsOnly ? "1" : ""});
+      const found = await api("GET", "/search?" + params);
+      $("list-title").textContent = found.length ? "Search results" : "No card matches";
+      list.replaceChildren(...found.map((c) => row(c)));
+    } else {
+      const found = await api("GET", "/suggest");
+      $("list-title").textContent = `Suggested for what's short: ${state.suggest_role}`;
+      list.replaceChildren(...found.map((s) => row(s.card, s.reason)));
+    }
+  } catch (err) { $("board-error").textContent = err.message; }
+}
+
+function showLands() { showingLands = true; refreshList(); }
+
+async function runCheck() {
+  $("check-panel").hidden = false;
+  $("check-body").replaceChildren(el("p", {class: "dim"}, "Running..."));
+  try { await api("POST", "/check"); } catch (err) { $("check-body").replaceChildren(el("p", {class: "error"}, err.message)); return; }
+  for (;;) {
+    const body = await api("GET", "/check");
+    if (!body.running) { showCheck(body.result || {}); return; }
+    await new Promise((r) => setTimeout(r, 2000));
+  }
+}
+
+function showCheck(r) {
+  if (r.error) { $("check-body").replaceChildren(el("p", {class: "error"}, r.error)); return; }
+  const parts = [el("p", {class: "dim"}, `${r.cards} cards; the engine can't play ${r.unplayable} of them, so its numbers are a floor.`),
+                 el("p", {}, `Bracket floor: ${r.bracket}`), el("pre", {}, r.composition)];
+  if (r.waiting) parts.push(el("p", {class: "dim"}, r.waiting + " The mana base and goldfish pace run then."));
+  if (r.mana_base) parts.push(el("pre", {}, r.mana_base));
+  if (!r.waiting) parts.push(el("p", {}, r.pace ? `Goldfish pace: kills alone by turn ${r.pace}` : "Goldfish pace: no kill within the turns played"));
+  $("check-body").replaceChildren(...parts);
+}
+
+async function findLeaders() {
+  $("start-error").textContent = "";
+  const params = new URLSearchParams({colors: [...chosenColors].join(""), theme: $("theme").value});
+  try {
+    const found = await api("GET", "/commanders?" + params);
+    $("leaders").replaceChildren(el("p", {class: "dim"}, found.length ? "Commanders that fit" : "No commander fits those colors"),
+      ...found.map((c) => el("div", {class: "row", title: describe(c)},
+        el("div", {}, el("div", {class: "name"}, c.name), el("div", {class: "dim"}, `${c.type_line}  ${c.mana_cost}`), el("div", {}, ...tags(c))),
+        el("button", {type: "button", onclick: () => startWith(c.name)}, "Pick"))));
+  } catch (err) { $("start-error").textContent = err.message; }
+}
+
+async function startWith(name) {
+  $("start-error").textContent = "";
+  const theme = $("theme").value.split(",").map((w) => w.trim()).filter(Boolean);
+  try { render(await api("POST", "/start", {commander: name, theme})); } catch (err) { $("start-error").textContent = err.message; }
+}
+
+function setUp() {
+  for (const [code, name] of Object.entries(COLORS)) {
+    const b = el("button", {type: "button", "aria-pressed": "false", onclick: () => {
+      chosenColors.has(code) ? chosenColors.delete(code) : chosenColors.add(code);
+      b.classList.toggle("on"); b.setAttribute("aria-pressed", String(chosenColors.has(code)));
+    }}, name);
+    $("colors").append(b);
+  }
+  $("go").onclick = () => $("commander").value.trim() ? startWith($("commander").value.trim()) : findLeaders();
+  $("find").onclick = findLeaders;
+  $("open").onclick = async () => {
+    $("start-error").textContent = "";
+    try { render(await api("POST", "/open", {path: $("open-path").value.trim()})); } catch (err) { $("start-error").textContent = err.message; }
+  };
+  $("undo").onclick = () => change("/undo");
+  $("check").onclick = runCheck;
+  let timer = null;
+  for (const id of ["q", "mv"]) $(id).addEventListener("input", () => { showingLands = false; clearTimeout(timer); timer = setTimeout(refreshList, 200); });
+  $("role").addEventListener("change", () => { showingLands = false; refreshList(); });
+  $("fits").onclick = () => { fitsOnly = !fitsOnly; $("fits").classList.toggle("on", fitsOnly); $("fits").setAttribute("aria-pressed", String(fitsOnly)); showingLands = false; refreshList(); };
+}
+
+async function boot() {
+  setUp();
+  for (;;) {
+    const status = await api("GET", "/status").catch(() => ({}));
+    if (status.error) { $("loading-text").textContent = status.error; return; }
+    if (status.ready) {
+      if (status.started) { render(await api("GET", "/deck")); } else { show("start"); }
+      return;
+    }
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+}
+boot();
+</script>
+</body>
+</html>
