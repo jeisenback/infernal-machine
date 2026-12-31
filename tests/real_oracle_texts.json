@@ -11118,6 +11118,165 @@
    "colors": [
     "B"
    ]
+  },
+  {
+   "name": "Krenko, Mob Boss",
+   "mana_cost": "{2}{R}{R}",
+   "type_line": "Legendary Creature — Goblin Warrior",
+   "oracle_text": "{T}: Create X 1/1 red Goblin creature tokens, where X is the number of Goblins you control.",
+   "power": "3",
+   "toughness": "3",
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Sol Ring",
+   "mana_cost": "{1}",
+   "type_line": "Artifact",
+   "oracle_text": "{T}: Add {C}{C}.",
+   "power": null,
+   "toughness": null,
+   "colors": [],
+   "produced_mana": [
+    "C"
+   ]
+  },
+  {
+   "name": "Arcane Signet",
+   "mana_cost": "{2}",
+   "type_line": "Artifact",
+   "oracle_text": "{T}: Add one mana of any color in your commander's color identity.",
+   "power": null,
+   "toughness": null,
+   "colors": [],
+   "produced_mana": [
+    "B",
+    "G",
+    "R",
+    "U",
+    "W"
+   ]
+  },
+  {
+   "name": "Mountain",
+   "mana_cost": "",
+   "type_line": "Basic Land — Mountain",
+   "oracle_text": "({T}: Add {R}.)",
+   "power": null,
+   "toughness": null,
+   "colors": [],
+   "produced_mana": [
+    "R"
+   ]
+  },
+  {
+   "name": "Wastes",
+   "mana_cost": "",
+   "type_line": "Basic Land",
+   "oracle_text": "{T}: Add {C}.",
+   "power": null,
+   "toughness": null,
+   "colors": [],
+   "produced_mana": [
+    "C"
+   ]
+  },
+  {
+   "name": "Command Tower",
+   "mana_cost": "",
+   "type_line": "Land",
+   "oracle_text": "{T}: Add one mana of any color in your commander's color identity.",
+   "power": null,
+   "toughness": null,
+   "colors": [],
+   "produced_mana": [
+    "B",
+    "G",
+    "R",
+    "U",
+    "W"
+   ]
+  },
+  {
+   "name": "Goblin Chieftain",
+   "mana_cost": "{1}{R}{R}",
+   "type_line": "Creature — Goblin",
+   "oracle_text": "Haste (This creature can attack and {T} as soon as it comes under your control.)\nOther Goblin creatures you control get +1/+1 and have haste.",
+   "power": "2",
+   "toughness": "2",
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Skirk Prospector",
+   "mana_cost": "{R}",
+   "type_line": "Creature — Goblin",
+   "oracle_text": "Sacrifice a Goblin: Add {R}.",
+   "power": "1",
+   "toughness": "1",
+   "colors": [
+    "R"
+   ],
+   "produced_mana": [
+    "R"
+   ]
+  },
+  {
+   "name": "Faithless Looting",
+   "mana_cost": "{R}",
+   "type_line": "Sorcery",
+   "oracle_text": "Draw two cards, then discard two cards.\nFlashback {2}{R} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "R"
+   ]
+  },
+  {
+   "name": "Divination",
+   "mana_cost": "{2}{U}",
+   "type_line": "Sorcery",
+   "oracle_text": "Draw two cards.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "U"
+   ]
+  },
+  {
+   "name": "Relentless Rats",
+   "mana_cost": "{1}{B}{B}",
+   "type_line": "Creature — Rat",
+   "oracle_text": "This creature gets +1/+1 for each other creature on the battlefield named Relentless Rats.\nA deck can have any number of cards named Relentless Rats.",
+   "power": "2",
+   "toughness": "2",
+   "colors": [
+    "B"
+   ]
+  },
+  {
+   "name": "Wrath of God",
+   "mana_cost": "{2}{W}{W}",
+   "type_line": "Sorcery",
+   "oracle_text": "Destroy all creatures. They can't be regenerated.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "W"
+   ]
+  },
+  {
+   "name": "Daretti, Scrap Savant",
+   "mana_cost": "{3}{R}",
+   "type_line": "Legendary Planeswalker — Daretti",
+   "oracle_text": "+2: Discard up to two cards, then draw that many cards.\n−2: Sacrifice an artifact. If you do, return target artifact card from your graveyard to the battlefield.\n−10: You get an emblem with \"Whenever an artifact is put into your graveyard from the battlefield, return that card to the battlefield at the beginning of the next end step.\"\nDaretti, Scrap Savant can be your commander.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "R"
+   ]
   }
  ],
  "undercity": "You can't enter this dungeon unless you \"venture into Undercity.\"\nSecret Entrance — Search your library for a basic land card, reveal it, put it into your hand, then shuffle. (Leads to: Forge, Lost Well)\nForge — Put two +1/+1 counters on target creature. (Leads to: Trap!, Arena)\nLost Well — Scry 2. (Leads to: Arena, Stash)\nTrap! — Target player loses 5 life. (Leads to: Archives)\nArena — Goad target creature. (Leads to: Archives, Catacombs)\nStash — Create a Treasure token. (Leads to: Catacombs)\nArchives — Draw a card. (Leads to: Throne of the Dead Three)\nCatacombs — Create a 4/1 black Skeleton creature token with menace. (Leads to: Throne of the Dead Three)\nThrone of the Dead Three — Reveal the top ten cards of your library. Put a creature card from among them onto the battlefield with three +1/+1 counters on it. It gains hexproof until your next turn. Then shuffle.",

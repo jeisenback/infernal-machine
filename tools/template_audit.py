@@ -95,7 +95,7 @@ def render(result: dict, top: int = 40) -> str:
 
 
 def main(argv: list[str]) -> int:
-    from coverage_audit import fetch_pool  # next to this file when it is run as a script
+    from infernal_machine.pool import fetch_pool
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pool", default=".cache/commander_pool.json")

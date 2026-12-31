@@ -8,7 +8,7 @@ import os
 import unittest
 from unittest import mock
 
-from infernal_machine import coverage
+from infernal_machine import coverage, pool
 
 _spec = importlib.util.spec_from_file_location("coverage_audit", os.path.join(os.path.dirname(__file__), "..", "tools", "coverage_audit.py"))
 audit = importlib.util.module_from_spec(_spec)
@@ -69,9 +69,9 @@ class FetchPoolTests(unittest.TestCase):
         def urlopen(request, timeout):
             urls.append(request.full_url)
             return io.StringIO(json.dumps({"data": [], "next_page": None}))
-        with mock.patch.object(audit.urllib.request, "urlopen", urlopen), mock.patch.object(audit, "open", mock.mock_open(), create=True), \
-                mock.patch.object(audit.os, "makedirs"):
-            audit.fetch_pool("/nonexistent/standard_pool.json", format="standard")
+        with mock.patch.object(pool.urllib.request, "urlopen", urlopen), mock.patch.object(pool, "open", mock.mock_open(), create=True), \
+                mock.patch.object(pool.os, "makedirs"):
+            pool.fetch_pool("/nonexistent/standard_pool.json", format="standard")
         self.assertEqual(len(urls), 1)
         self.assertIn("legal%3Astandard", urls[0])
         self.assertNotIn("commander", urls[0])
@@ -81,10 +81,10 @@ class FetchPoolTests(unittest.TestCase):
         answer = {"data": POOL, "next_page": None, "total_cards": len(POOL),
                   "warnings": ["Invalid expression \u201clegal:nosuchformat\u201d was ignored. Unknown game format \u201cnosuchformat\u201d"]}
         saved = mock.mock_open()
-        with mock.patch.object(audit.urllib.request, "urlopen", lambda request, timeout: io.StringIO(json.dumps(answer))), \
-                mock.patch.object(audit, "open", saved, create=True), mock.patch.object(audit.os, "makedirs"):
+        with mock.patch.object(pool.urllib.request, "urlopen", lambda request, timeout: io.StringIO(json.dumps(answer))), \
+                mock.patch.object(pool, "open", saved, create=True), mock.patch.object(pool.os, "makedirs"):
             with self.assertRaises(ValueError) as caught:
-                audit.fetch_pool("/nonexistent/nosuchformat_pool.json", format="nosuchformat")
+                pool.fetch_pool("/nonexistent/nosuchformat_pool.json", format="nosuchformat")
             self.assertIn("Unknown game format", str(caught.exception))
             saved.assert_not_called()
             err = io.StringIO()
@@ -95,9 +95,9 @@ class FetchPoolTests(unittest.TestCase):
 
     def test_a_known_format_with_no_warning_is_fetched(self):
         answer = {"data": POOL, "next_page": None, "total_cards": len(POOL)}
-        with mock.patch.object(audit.urllib.request, "urlopen", lambda request, timeout: io.StringIO(json.dumps(answer))), \
-                mock.patch.object(audit, "open", mock.mock_open(), create=True), mock.patch.object(audit.os, "makedirs"):
-            self.assertEqual(audit.fetch_pool("/nonexistent/pauper_pool.json", format="pauper"), POOL)
+        with mock.patch.object(pool.urllib.request, "urlopen", lambda request, timeout: io.StringIO(json.dumps(answer))), \
+                mock.patch.object(pool, "open", mock.mock_open(), create=True), mock.patch.object(pool.os, "makedirs"):
+            self.assertEqual(pool.fetch_pool("/nonexistent/pauper_pool.json", format="pauper"), POOL)
 
 
 if __name__ == "__main__":

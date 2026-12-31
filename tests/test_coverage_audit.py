@@ -6,7 +6,7 @@ import os
 import tempfile
 import unittest
 
-from infernal_machine import coverage
+from infernal_machine import coverage, pool
 
 _spec = importlib.util.spec_from_file_location("coverage_audit", os.path.join(os.path.dirname(__file__), "..", "tools", "coverage_audit.py"))
 audit = importlib.util.module_from_spec(_spec)
@@ -279,7 +279,7 @@ class PoolCacheTests(unittest.TestCase):
             path = os.path.join(directory, "pool.json")
             with open(path, "w") as f:
                 json.dump(POOL, f)
-            self.assertEqual(audit.fetch_pool(path), POOL)
+            self.assertEqual(pool.fetch_pool(path), POOL)
 
 
 if __name__ == "__main__":
