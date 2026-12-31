@@ -22,6 +22,7 @@ def fetch_pool(path: str, max_age_days: float = 7.0, pause: float = 0.11, format
     cards: list[dict] = []
     while url:
         request = urllib.request.Request(url, headers={"User-Agent": "infernal-machine/0.1", "Accept": "application/json"})
+        page: dict = {}
         for attempt in range(4):
             try:
                 with urllib.request.urlopen(request, timeout=90) as response:
