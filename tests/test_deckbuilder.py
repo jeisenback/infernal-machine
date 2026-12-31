@@ -2,11 +2,15 @@
 
 import unittest
 
+from infernal_machine.cards import parse_decklist
 from infernal_machine.composition import DRAW, MASS, RAMP, TARGETED
 import dataclasses
+import os
+import tempfile
+from pathlib import Path
 
 from infernal_machine.deckbuilder import (LANDS, OTHER, THEME, Build, basics_split, build_index, commanders, fits, land_suggestions,
-                                       search, suggest, suggest_role, theme_words)
+                                       default_path, from_decklist, save, search, suggest, suggest_role, theme_words, to_decklist)
 from tests.helpers import deckbuilder_pool, deckbuilder_raw
 
 POOL = deckbuilder_pool()
@@ -162,6 +166,57 @@ class SuggestionTests(unittest.TestCase):
         colorless = Build(dataclasses.replace(INDEX["Krenko, Mob Boss"], card=dataclasses.replace(card("Krenko, Mob Boss"), color_identity=(), mana_cost="{4}")))
         self.assertEqual(basics_split(colorless, INDEX, 5), {"Wastes": 5})
         self.assertEqual(basics_split(krenko(), INDEX, 0), {})
+
+
+class DecklistTests(unittest.TestCase):
+    def test_decklist_round_trips(self):
+        build = krenko("tokens", "haste", cards=["Sol Ring", "Mountain", "Lightning Bolt", "Mountain"])
+        text = to_decklist(build)
+        self.assertTrue(text.startswith("// theme: tokens, haste\n"))
+        self.assertIn("Commander\n1 Krenko, Mob Boss\n", text)
+        self.assertIn("2 Mountain\n", text)
+        again = from_decklist(text, INDEX)
+        self.assertEqual(again.commander, build.commander)
+        self.assertEqual(again.theme, ("tokens", "haste"))
+        self.assertEqual(sorted(again.cards), sorted(build.cards))
+
+    def test_the_existing_tools_read_it(self):
+        parsed = parse_decklist(to_decklist(krenko(cards=["Sol Ring", "Mountain", "Mountain"])))
+        self.assertEqual(parsed.commanders, {"Krenko, Mob Boss": 1})
+        self.assertEqual(parsed.main, {"Sol Ring": 1, "Mountain": 2})
+        self.assertEqual(parsed.sideboard, {})
+
+    def test_a_file_without_theme_words(self):
+        self.assertEqual(from_decklist("Commander\n1 Krenko, Mob Boss\n", INDEX).theme, ())
+
+    def test_unknown_cards_are_named(self):
+        with self.assertRaises(ValueError) as caught:
+            from_decklist("Commander\n1 Krenko, Mob Boss\nDeck\n1 Sol Rnig\n1 Not A Card\n", INDEX)
+        self.assertIn("Sol Rnig", str(caught.exception))
+        self.assertIn("Not A Card", str(caught.exception))
+
+    def test_a_file_without_a_commander_is_refused(self):
+        with self.assertRaises(ValueError) as caught:
+            from_decklist("1 Sol Ring\n", INDEX)
+        self.assertIn("Commander", str(caught.exception))
+
+    def test_a_line_it_cant_read_is_a_value_error(self):
+        with self.assertRaises(ValueError):
+            from_decklist("Commander\nKrenko without a count\n", INDEX)
+
+    def test_save_writes_the_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "decks" / "k.txt"
+            save(krenko(cards=["Sol Ring"]), path)
+            self.assertIn("1 Sol Ring", path.read_text())
+            self.assertEqual(os.listdir(path.parent), ["k.txt"])
+
+    def test_default_path_is_safe(self):
+        build = Build(dataclasses.replace(INDEX["Krenko, Mob Boss"], card=dataclasses.replace(card("Krenko, Mob Boss"), name="A/B: C?")))
+        path = default_path(build)
+        self.assertEqual(path.parent, Path("decks"))
+        self.assertNotRegex(path.name, r"[/:?]")
+        self.assertEqual(default_path(krenko()), Path("decks") / "Krenko, Mob Boss.txt")
 
 
 if __name__ == "__main__":

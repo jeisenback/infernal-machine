@@ -8,12 +8,15 @@ decklist file and the engine check. `deckbuilder_web.py` serves it to the page `
 
 from __future__ import annotations
 
+import os
 import re
+import tempfile
 from collections.abc import Iterable, Mapping, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
+from pathlib import Path
 
-from .cards import Card
+from .cards import Card, parse_decklist
 from .commander import can_be_commander, copy_limit
 from .composition import DRAW, MASS, RAMP, TARGETED, TEMPLATE, roles
 from .creature_types import CREATURE_TYPES
@@ -260,3 +263,46 @@ def basics_split(build: Build, index: dict[str, Entry], count: int) -> dict[str,
     for c in sorted(exact, key=lambda c: exact[c] - split[c], reverse=True)[:count - sum(split.values())]:
         split[c] += 1
     return {BASICS[c]: n for c, n in split.items() if n}
+
+
+THEME_PREFIX = "// theme: "
+
+
+def to_decklist(build: Build) -> str:
+    """The build as a decklist `parse_decklist` reads, the theme words kept in a comment on the first line."""
+    counts = dict.fromkeys(build.cards, 0)
+    for name in build.cards:
+        counts[name] += 1
+    lines = [THEME_PREFIX + ", ".join(build.theme)] if build.theme else []
+    lines += ["Commander", f"1 {build.commander.card.name}", "", "Deck"] + [f"{n} {name}" for name, n in counts.items()]
+    return "\n".join(lines) + "\n"
+
+
+def from_decklist(text: str, index: dict[str, Entry]) -> Build:
+    """The build a decklist file holds. ValueError, naming them, for cards the pool doesn't have, and for a file without a commander."""
+    first = text.lstrip().splitlines()[0] if text.strip() else ""
+    theme = tuple(w.strip() for w in first[len(THEME_PREFIX):].split(",") if w.strip()) if first.startswith(THEME_PREFIX) else ()
+    parsed = parse_decklist(text)
+    lower = {name.lower(): name for name in index}
+    unknown = [n for n in [*parsed.commanders, *parsed.main] if n not in index and n.lower() not in lower]
+    if unknown:
+        raise ValueError("Not Commander-legal cards the builder knows: " + ", ".join(unknown))
+    if len(parsed.commanders) != 1:
+        raise ValueError("The file needs one card under a Commander header")
+    find = lambda n: index[n] if n in index else index[lower[n.lower()]]  # noqa: E731
+    build = Build(find(next(iter(parsed.commanders))), theme)
+    build.cards = [find(name).card.name for name, n in parsed.main.items() for _ in range(n)]
+    return build
+
+
+def save(build: Build, path: Path) -> None:
+    """Writes the decklist to `path` (and its folder), through a temporary file so a half-written file never replaces it."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    handle, temporary = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
+    with os.fdopen(handle, "w", encoding="utf-8") as f:
+        f.write(to_decklist(build))
+    os.replace(temporary, path)
+
+
+def default_path(build: Build) -> Path:
+    return Path("decks") / (re.sub(r'[\\/:*?"<>|]', "-", build.commander.card.name) + ".txt")
