@@ -11246,17 +11246,6 @@
    ]
   },
   {
-   "name": "Relentless Rats",
-   "mana_cost": "{1}{B}{B}",
-   "type_line": "Creature — Rat",
-   "oracle_text": "This creature gets +1/+1 for each other creature on the battlefield named Relentless Rats.\nA deck can have any number of cards named Relentless Rats.",
-   "power": "2",
-   "toughness": "2",
-   "colors": [
-    "B"
-   ]
-  },
-  {
    "name": "Wrath of God",
    "mana_cost": "{2}{W}{W}",
    "type_line": "Sorcery",
@@ -11265,17 +11254,6 @@
    "toughness": null,
    "colors": [
     "W"
-   ]
-  },
-  {
-   "name": "Daretti, Scrap Savant",
-   "mana_cost": "{3}{R}",
-   "type_line": "Legendary Planeswalker — Daretti",
-   "oracle_text": "+2: Discard up to two cards, then draw that many cards.\n−2: Sacrifice an artifact. If you do, return target artifact card from your graveyard to the battlefield.\n−10: You get an emblem with \"Whenever an artifact is put into your graveyard from the battlefield, return that card to the battlefield at the beginning of the next end step.\"\nDaretti, Scrap Savant can be your commander.",
-   "power": null,
-   "toughness": null,
-   "colors": [
-    "R"
    ]
   }
  ],
@@ -11400,6 +11378,28 @@
    "toughness": null,
    "colors": [
     "G"
+   ]
+  },
+  {
+   "name": "Relentless Rats",
+   "mana_cost": "{1}{B}{B}",
+   "type_line": "Creature — Rat",
+   "oracle_text": "This creature gets +1/+1 for each other creature on the battlefield named Relentless Rats.\nA deck can have any number of cards named Relentless Rats.",
+   "power": "2",
+   "toughness": "2",
+   "colors": [
+    "B"
+   ]
+  },
+  {
+   "name": "Daretti, Scrap Savant",
+   "mana_cost": "{3}{R}",
+   "type_line": "Legendary Planeswalker — Daretti",
+   "oracle_text": "+2: Discard up to two cards, then draw that many cards.\n−2: Sacrifice an artifact. If you do, return target artifact card from your graveyard to the battlefield.\n−10: You get an emblem with \"Whenever an artifact is put into your graveyard from the battlefield, return that card to the battlefield at the beginning of the next end step.\"\nDaretti, Scrap Savant can be your commander.",
+   "power": null,
+   "toughness": null,
+   "colors": [
+    "R"
    ]
   }
  ]

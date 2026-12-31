@@ -14,6 +14,28 @@ from infernal_machine.deckbuilder import (LANDS, OTHER, THEME, Build, basics_spl
 from tests.helpers import deckbuilder_pool, deckbuilder_raw
 
 POOL = deckbuilder_pool()
+D = "infernal_machine/deckbuilder.py"
+
+MUTATIONS = [
+    (D, "        if not set(card.color_identity) <= set(self.commander.card.color_identity):", "        if False:", "color identity"),
+    (D, "        if limit is not None and self.cards.count(card.name) >= limit:", "        if False:", "copy limit"),
+    (D, "        if card.name == self.commander.card.name:", "        if False:", "not the commander"),
+    (D, '        forms = {word.lower()} | ({word.lower()[:-1]} if len(word) > 1 and word.lower().endswith("s") else set())',
+     "        forms = {word.lower()}", "dropped plural"),
+    (D, '        if any(re.search(rf"\\b{re.escape(form)}\\b", text, re.IGNORECASE) for form in forms):',
+     "        if any(form in text.lower() for form in forms):", "whole words"),
+    (D, "        if entry.land:\n            continue\n        fit = fits(entry.card, words)", "        fit = fits(entry.card, words)",
+     "no lands in suggestions"),
+    (D, "    if size < FULL_CHECK_AT:", "    if False:", "the 90-card wait"),
+    (D, "    share, role = min(shares, key=lambda pair: pair[0])", "    share, role = max(shares, key=lambda pair: pair[0])", "smallest share"),
+    (D, "    return THEME if share >= 1 else role", "    return role", "theme once at target"),
+    (D, "    return (fits(entry.card, words) is None, entry.rank is None, entry.rank or 0, entry.card.name)",
+     "    return (entry.rank is None, entry.rank or 0, entry.card.name)", "theme fits first"),
+    (D, "    words += [t.lower() for t in subtypes_of(commander) if t in _CREATURE_TYPES]",
+     "    words += [t.lower() for t in subtypes_of(commander)]", "creature types only"),
+    (D, "        return {COLORLESS_BASIC: count}", "        return {}", "Wastes for a colorless deck"),
+    (D, "    if unknown:\n        raise", "    if False:\n        raise", "unknown cards named"),
+]
 INDEX = build_index(POOL)
 
 
@@ -59,6 +81,7 @@ class BuildTests(unittest.TestCase):
         self.assertIsNone(fits(card("Sol Ring"), ("goblin",)))
         self.assertIsNone(fits(card("Krenko, Mob Boss"), ("gob",)))
         self.assertEqual(fits(card("Sol Ring"), ("ARTIFACT",)), "ARTIFACT")
+        self.assertEqual(fits(card("Goblin Chieftain"), ("goblins",)), "goblins")  # it says "Goblin" only
 
     def test_add_refuses_off_color_singleton_and_commander(self):
         build = krenko(cards=["Sol Ring"])
@@ -138,6 +161,13 @@ class SuggestionTests(unittest.TestCase):
         self.assertEqual(theme[0].name, "Skirk Prospector")
         self.assertEqual(theme[0].reason, "fits theme: goblin")
         self.assertFalse(any(INDEX[s.name].land for s in theme))
+
+    def test_a_land_that_fits_the_theme_is_not_suggested(self):
+        build = krenko("identity", cards=["Sol Ring", "Faithless Looting", "Lightning Bolt", "Blasphemous Act"])
+        self.assertIsNotNone(fits(card("Command Tower"), build.words()))  # "commander's color identity"
+        found = suggest(build, INDEX, targets={RAMP: 1, DRAW: 1, TARGETED: 1, MASS: 1})
+        self.assertEqual(found[0].name, "Arcane Signet")
+        self.assertNotIn("Command Tower", [s.name for s in found])
 
     def test_a_fit_is_named_in_the_reason(self):
         found = suggest(krenko("artifact"), INDEX)

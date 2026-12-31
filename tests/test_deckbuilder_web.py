@@ -13,6 +13,15 @@ from infernal_machine.deckbuilder_web import BuilderServer, Session
 from tests.helpers import deckbuilder_pool
 
 INDEX = build_index(deckbuilder_pool())
+W = "infernal_machine/deckbuilder_web.py"
+
+MUTATIONS = [
+    (W, "            if not session.check_running:", "            if True:", "one check at a time"),
+    (W, "            if self.index is not None and self.path is not None and self.path.exists():", "            if False:",
+     "open the file given at the start"),
+    (W, "            if not self.session.ready.is_set() or self.session.error:", "            if not self.session.ready.is_set():",
+     "a failed load answers 503"),
+]
 
 
 class ServerTests(unittest.TestCase):
