@@ -9,20 +9,24 @@ decklist file and the engine check. `deckbuilder_web.py` serves it to the page `
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
 
 from .cards import Card
-from .commander import copy_limit
-from .composition import DRAW, MASS, RAMP, TARGETED, roles
+from .commander import can_be_commander, copy_limit
+from .composition import DRAW, MASS, RAMP, TARGETED, TEMPLATE, roles
 from .creature_types import CREATURE_TYPES
 from .filters import subtypes_of
+from .manabase import pips
 from .report import unsupported_lines
 
 THEME, LANDS, OTHER = "theme", "lands", "other"
 GROUPS = (RAMP, DRAW, TARGETED, MASS, THEME, LANDS, OTHER)
 _CREATURE_TYPES = frozenset(CREATURE_TYPES)
+SPELL_ROLES = (RAMP, DRAW, TARGETED, MASS)  # also the order suggestions break a tie in
+BASICS = {"W": "Plains", "U": "Island", "B": "Swamp", "R": "Mountain", "G": "Forest"}
+COLORLESS_BASIC = "Wastes"
 
 _NOT_CARDS = ("token", "double_faced_token", "emblem", "art_series")
 
@@ -149,3 +153,110 @@ class Build:
             if not fit and not entry.roles:
                 out[OTHER].append(name)
         return out
+
+
+@dataclass(frozen=True)
+class Suggestion:
+    name: str
+    reason: str  # "card advantage, fits theme: goblin"
+
+
+def _rank_key(entry: Entry, words: Sequence[str]) -> tuple:
+    """Cards that fit the theme first, then the most played (EDHREC rank), unranked cards last."""
+    return (fits(entry.card, words) is None, entry.rank is None, entry.rank or 0, entry.card.name)
+
+
+def candidates(build: Build, index: dict[str, Entry]) -> list[Entry]:
+    """Every card that may be added now, best first."""
+    words = build.words()
+    return sorted((e for e in index.values() if build.why_not(e) is None), key=lambda e: _rank_key(e, words))
+
+
+def search(build: Build, index: dict[str, Entry], text: str = "", role: str | None = None, fits_theme: bool = False,
+           max_mana_value: float | None = None, limit: int = 50) -> list[Entry]:
+    """The cards that may be added whose name or rules text holds `text` (ignoring case), in `role`, fitting the theme, at most
+    `max_mana_value`; best first."""
+    words, needle = build.words(), text.strip().lower()
+    found = []
+    for entry in candidates(build, index):
+        card = entry.card
+        if needle and needle not in card.name.lower() and needle not in card.oracle_text.lower():
+            continue
+        if role is not None and role not in entry.roles:
+            continue
+        if fits_theme and fits(card, words) is None:
+            continue
+        if max_mana_value is not None and card.cmc > max_mana_value:
+            continue
+        found.append(entry)
+        if len(found) == limit:
+            break
+    return found
+
+
+def suggest_role(build: Build, index: dict[str, Entry], targets: Mapping[str, int] = TEMPLATE) -> str:
+    """The spell role with the smallest share of its target (ties in SPELL_ROLES order); THEME once every one is at target."""
+    groups = build.groups(index)
+    shares = [(len(groups[role]) / targets[role], role) for role in SPELL_ROLES]
+    share, role = min(shares, key=lambda pair: pair[0])  # min keeps the first of equal shares
+    return THEME if share >= 1 else role
+
+
+def suggest(build: Build, index: dict[str, Entry], limit: int = 10, targets: Mapping[str, int] = TEMPLATE) -> list[Suggestion]:
+    """Nonland cards for the role `suggest_role` picks, best first, each with a one-line reason."""
+    role, words = suggest_role(build, index, targets), build.words()
+    found = []
+    for entry in candidates(build, index):
+        if entry.land:
+            continue
+        fit = fits(entry.card, words)
+        if role == THEME:
+            if fit is None:
+                continue
+            reason = f"fits theme: {fit}"
+        else:
+            if role not in entry.roles:
+                continue
+            reason = role + (f", fits theme: {fit}" if fit else "")
+        found.append(Suggestion(entry.card.name, reason))
+        if len(found) == limit:
+            break
+    return found
+
+
+def commanders(index: dict[str, Entry], colors: str = "", words: Sequence[str] = (), limit: int = 20) -> list[Entry]:
+    """Cards that can lead a deck, of exactly `colors`' identity when any are given, fitting `words` first, then by rank."""
+    wanted = set(colors.upper())
+    found = [e for e in index.values() if can_be_commander(e.card) and (not wanted or set(e.card.color_identity) == wanted)]
+    return sorted(found, key=lambda e: _rank_key(e, words))[:limit]
+
+
+def land_suggestions(build: Build, index: dict[str, Entry], limit: int = 10) -> list[Entry]:
+    """Nonbasic lands that may be added and make one of the deck's colors (any, for a colorless deck), by rank."""
+    identity = set(build.commander.card.color_identity)
+    found = [e for e in candidates(build, index) if e.land and "Basic" not in e.card.type_line
+             and (not identity or identity & set(e.card.produced_mana))]
+    return sorted(found, key=lambda e: (e.rank is None, e.rank or 0, e.card.name))[:limit]
+
+
+def basics_split(build: Build, index: dict[str, Entry], count: int) -> dict[str, int]:
+    """`count` basic lands split by each color's share of the mana symbols in the commander's and the nonland cards' costs
+    (largest remainder, so the counts add up to `count`); Wastes for a colorless deck."""
+    if count <= 0:
+        return {}
+    identity = [c for c in "WUBRG" if c in build.commander.card.color_identity]
+    if not identity:
+        return {COLORLESS_BASIC: count}
+    totals = dict.fromkeys(identity, 0)
+    for card in [build.commander.card] + [index[n].card for n in build.cards if not index[n].land]:
+        for color, n in pips(card).items():
+            if color in totals:
+                totals[color] += n
+    if not any(totals.values()):
+        totals = dict.fromkeys(identity, 1)
+    whole = sum(totals.values())
+    exact = {c: count * n / whole for c, n in totals.items()}
+    split = {c: int(x) for c, x in exact.items()}
+    for c in sorted(exact, key=lambda c: exact[c] - split[c], reverse=True)[:count - sum(split.values())]:
+        split[c] += 1
+    return {BASICS[c]: n for c, n in split.items() if n}

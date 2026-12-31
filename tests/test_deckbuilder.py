@@ -2,8 +2,11 @@
 
 import unittest
 
-from infernal_machine.composition import DRAW, RAMP
-from infernal_machine.deckbuilder import LANDS, OTHER, THEME, Build, build_index, fits, theme_words
+from infernal_machine.composition import DRAW, MASS, RAMP, TARGETED
+import dataclasses
+
+from infernal_machine.deckbuilder import (LANDS, OTHER, THEME, Build, basics_split, build_index, commanders, fits, land_suggestions,
+                                       search, suggest, suggest_role, theme_words)
 from tests.helpers import deckbuilder_pool, deckbuilder_raw
 
 POOL = deckbuilder_pool()
@@ -86,6 +89,79 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(groups[LANDS], ["Mountain"])
         self.assertEqual(groups[OTHER], ["Forked Lightning"])
         self.assertEqual(groups[DRAW], ["Faithless Looting"])
+
+
+def names(entries):
+    return [e.card.name for e in entries]
+
+
+class SuggestionTests(unittest.TestCase):
+    def test_ranking_puts_theme_fits_first_then_rank(self):
+        found = names(search(krenko(), INDEX))
+        self.assertEqual(found[:3], ["Skirk Prospector", "Goblin Chieftain", "Raging Goblinoids"])  # fits, by rank
+        self.assertEqual(found[3:5], ["Sol Ring", "Command Tower"])
+        self.assertEqual(found[-2:], ["Mountain", "Wastes"])  # unranked last (Wastes is colorless, so legal here)
+        self.assertNotIn("Krenko, Mob Boss", found)
+
+    def test_search_filters(self):
+        build = krenko(cards=["Arcane Signet"])
+        self.assertEqual(names(search(build, INDEX, "RING")), ["Sol Ring"])
+        self.assertIn("Goblin Chieftain", names(search(build, INDEX, "other goblin")))  # rules text
+        ramp = names(search(build, INDEX, role=RAMP))
+        self.assertIn("Sol Ring", ramp)
+        self.assertNotIn("Lightning Bolt", ramp)
+        cheap = names(search(build, INDEX, max_mana_value=1))
+        self.assertIn("Lightning Bolt", cheap)
+        self.assertNotIn("Blasphemous Act", cheap)
+        everything = names(search(build, INDEX, limit=100))
+        self.assertNotIn("Divination", everything)
+        self.assertNotIn("Arcane Signet", everything)
+        self.assertEqual(names(search(build, INDEX, fits_theme=True)), ["Skirk Prospector", "Goblin Chieftain", "Raging Goblinoids"])
+        self.assertEqual(len(search(build, INDEX, limit=2)), 2)
+
+    def test_suggest_role_takes_the_smallest_share_with_ties_in_order(self):
+        self.assertEqual(suggest_role(krenko(), INDEX), RAMP)
+        self.assertEqual(suggest_role(krenko(cards=["Sol Ring", "Arcane Signet"]), INDEX), DRAW)
+        self.assertEqual(suggest_role(krenko(cards=["Sol Ring", "Faithless Looting"]), INDEX), TARGETED)
+        done = krenko(cards=["Sol Ring", "Faithless Looting", "Lightning Bolt", "Blasphemous Act"])
+        self.assertEqual(suggest_role(done, INDEX, {RAMP: 1, DRAW: 1, TARGETED: 1, MASS: 1}), THEME)
+
+    def test_suggestions_never_include_lands(self):
+        found = suggest(krenko(), INDEX)
+        self.assertEqual([s.name for s in found], ["Sol Ring", "Arcane Signet"])
+        self.assertTrue(all(s.reason.startswith(RAMP) for s in found))
+        theme = suggest(krenko(cards=["Sol Ring", "Faithless Looting", "Lightning Bolt", "Blasphemous Act"]), INDEX, targets={RAMP: 1, DRAW: 1, TARGETED: 1, MASS: 1})
+        self.assertEqual(theme[0].name, "Skirk Prospector")
+        self.assertEqual(theme[0].reason, "fits theme: goblin")
+        self.assertFalse(any(INDEX[s.name].land for s in theme))
+
+    def test_a_fit_is_named_in_the_reason(self):
+        found = suggest(krenko("artifact"), INDEX)
+        self.assertEqual(found[0].reason, "ramp, fits theme: artifact")
+
+    def test_suggestions_without_any_theme_words(self):
+        build = Build(INDEX["Daretti, Scrap Savant"])
+        self.assertEqual(build.words(), ())
+        found = suggest(build, INDEX)
+        self.assertEqual([s.name for s in found], ["Sol Ring", "Arcane Signet"])
+        self.assertFalse(any("fits theme" in s.reason for s in found))
+
+    def test_commanders_fit_colors_and_words(self):
+        found = names(commanders(INDEX, colors="R", words=("goblin",)))
+        self.assertEqual(found, ["Krenko, Mob Boss", "Daretti, Scrap Savant"])
+        self.assertEqual(names(commanders(INDEX, colors="U")), [])
+        self.assertEqual(names(commanders(INDEX)), ["Krenko, Mob Boss", "Daretti, Scrap Savant"])
+
+    def test_land_suggestions_make_the_decks_colors(self):
+        self.assertEqual(names(land_suggestions(krenko(), INDEX)), ["Command Tower"])
+        self.assertEqual(names(land_suggestions(krenko(cards=["Command Tower"]), INDEX)), [])
+
+    def test_basics_split_follows_mana_symbols(self):
+        self.assertEqual(basics_split(krenko(cards=["Lightning Bolt"]), INDEX, 10), {"Mountain": 10})
+        self.assertEqual(sum(basics_split(krenko(), INDEX, 7).values()), 7)
+        colorless = Build(dataclasses.replace(INDEX["Krenko, Mob Boss"], card=dataclasses.replace(card("Krenko, Mob Boss"), color_identity=(), mana_cost="{4}")))
+        self.assertEqual(basics_split(colorless, INDEX, 5), {"Wastes": 5})
+        self.assertEqual(basics_split(krenko(), INDEX, 0), {})
 
 
 if __name__ == "__main__":
