@@ -75,8 +75,13 @@ As in mockup B:
   is listed in each, and counted once in the deck total. Clicking a card removes it (one click, with undo for the last
   removal).
 - **Right, the side panel**: a search box over every legal card in the deck's colors, with quick filters (a role, "fits
-  theme", a mana value cap). With no search typed it shows suggestions for the role furthest under its target, each with a
-  one-line reason ("card advantage, fits theme: Goblin") and an add button. Cards already in the deck are not suggested.
+  theme", a mana value cap). With no search typed it shows suggestions for one spell role, each with a one-line reason
+  ("card advantage, fits theme: Goblin") and an add button. Cards already in the deck are not suggested.
+  - **Which role** (user's pick): lands are left out of these suggestions. Of ramp, card advantage, targeted disruption and
+    mass disruption, the one with the smallest share of its target (have / target) is suggested; on a tie, in that order.
+    Once all four are at target, suggestions are for the theme.
+  - **Lands** (user's pick): a separate "fill lands" button in the lands group suggests lands that make the deck's colors,
+    nonbasic first by EDHREC rank, and offers to top up with basics split by the colors' share of mana symbols in the deck.
 - Each card shows its name, mana cost, type line, and a "fits theme" tag and a "engine can't play yet" tag where they apply.
   Hovering or focusing a card shows its rules text. No card images (they would need Scryfall's image host at run time).
 
@@ -86,6 +91,10 @@ As in mockup B:
 base report (`manabase`), the bracket floor (`brackets.analyze`), and a goldfish pace (`brackets.pace`, a few games). It
 says how many cards the engine couldn't play, so the numbers are a floor. It runs in the background and the board stays
 usable.
+
+On an unfinished deck (user's pick): the composition summary and the bracket floor run at any size. The mana base report
+and the goldfish pace run only once the deck has at least 90 cards; until then their places say they are waiting for 90
+cards and how many are in.
 
 ## How it works
 
