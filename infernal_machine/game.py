@@ -324,7 +324,7 @@ TAP_OR_UNTAP_PROMPT = PromptKind("tap_or_untap", "Tap or untap ")  # followed by
 POISON_LIMIT = 10  # CR 704.5c
 
 
-_EVERY_TYPE = frozenset(t.lower() for t in CREATURE_TYPES)  # Maskwood Nexus
+_CREATURE_TYPE_SET = frozenset(CREATURE_TYPES)  # Conspiracy
 
 
 class _Epoch:
@@ -809,9 +809,9 @@ class Game:
         self.pending: list[PendingTrigger] = []  # triggered, not yet on the stack
         self.delayed: list[DelayedTrigger] = []  # "Until end of turn, whenever ..." abilities that are set up (CR 603.7)
         self._view: _BoardView | None = None  # see _board_view
-        self._grants: list[tuple[Seat, frozenset[str]]] = []  # see _granted_types
+        self._grants: list[tuple[Seat, str, str]] = []  # see _type_line
         self._grants_epoch = -1
-        filters.type_grants = None  # (a game before this one may have left its own)
+        filters.type_view = None  # (a game before this one may have left its own)
         self.extra_turns: list[int] = []  # seats that take an extra turn next; the last one asked for goes first
         self.no_attacks_turn = -1  # Orim's Chant, kicked: "Creatures can't attack this turn."
         self._plan: list[str] = list(STEPS)  # the steps of the current turn, extended by extra combat phases
@@ -5501,30 +5501,41 @@ class Game:
         # (building a graveyard source above moved the counter; the view is stamped with it now, after that)
         self._view = view = _BoardView(_Epoch.n, self._identity_key() if self.verify_views else None, sources, stripped, attached, controller)
         if any(granted_creature_types(p.card) for s in self.seats for p in s.battlefield):  # Maskwood Nexus: every type check asks
-            filters.type_grants = self._granted_types
-        elif filters.type_grants == self._granted_types:
-            filters.type_grants = None
+            filters.type_view = self._type_line
+        elif filters.type_view == self._type_line:
+            filters.type_view = None
         return view
 
-    def _granted_types(self, card: Card) -> frozenset[str]:
-        """The creature types a permanent gives `card` beyond its own (lowercase), in whatever zone it is (CR 613.1d): Maskwood Nexus
-        every one, Arcane Adaptation the one chosen, to the creatures its controller controls, the creature spells they control and the
-        creature cards they own that aren't on the battlefield. A card is found by identity; the same card object in two players' zones
-        (only in tests) takes what either is given."""
+    def _type_line(self, card: Card) -> str | None:
+        """The type line a permanent's effect gives `card` in whatever zone it is (CR 613.1d), or None when it keeps its own. Maskwood
+        Nexus adds every creature type, Arcane Adaptation the one chosen, Biotransference Artifact; Conspiracy makes the chosen type its
+        only creature type. Each applies to the creatures its controller controls, the creature spells they control and the creature
+        cards they own that aren't on the battlefield, in the order the permanents are on the battlefield (for their timestamps,
+        CR 613.7). A card is found by identity; the same card object in two players' zones (only in tests) takes what either is given."""
         if self._grants_epoch != _Epoch.n:
             self._grants_epoch = _Epoch.n
-            self._grants = [(seat, _EVERY_TYPE if kind == "every" else frozenset({_checked(p.chosen_type).lower()}))
-                            for seat in self.seats for p in seat.battlefield
-                            if (kind := granted_creature_types(p.card)) and (kind == "every" or p.chosen_type)]
+            self._grants = [(seat, kind, p.chosen_type or "") for seat in self.seats for p in seat.battlefield
+                            if (kind := granted_creature_types(p.card)) and (kind in ("every", "artifact") or p.chosen_type)]
         if not self._grants or "Creature" not in card.type_line:
-            return frozenset()
-        found: frozenset[str] = frozenset()
-        for seat, types in self._grants:
-            if any(p.card is card for p in seat.battlefield) or any(item.card is card and item.ability is None and item.controller is seat
-                                                                    for item in self.stack) \
-                    or any(c is card for zone in (seat.hand, seat.library, seat.graveyard, seat.exile, seat.command_zone) for c in zone):
-                found |= types
-        return found
+            return None
+        head, _, tail = card.type_line.partition("\u2014")
+        types, subtypes = head.split(), tail.split()
+        changed = False
+        for seat, kind, chosen in self._grants:
+            if not (any(p.card is card for p in seat.battlefield) or any(item.card is card and item.ability is None and item.controller is seat
+                                                                         for item in self.stack)
+                    or any(c is card for zone in (seat.hand, seat.library, seat.graveyard, seat.exile, seat.command_zone) for c in zone)):
+                continue
+            changed = True
+            if kind == "artifact":
+                types = types if "Artifact" in types else [*types[:-1], "Artifact", types[-1]] if types[-1] == "Creature" else ["Artifact", *types]
+            elif kind == "every":
+                subtypes += [t for t in CREATURE_TYPES if t not in subtypes]
+            elif kind == "only chosen":
+                subtypes = [t for t in subtypes if t not in _CREATURE_TYPE_SET] + [chosen]
+            elif chosen not in subtypes:
+                subtypes.append(chosen)
+        return f"{' '.join(types)} \u2014 {' '.join(subtypes)}" if changed else None
 
     def modifiers(self, permanent: Permanent) -> list[Modifier]:
         """Everything currently changing a permanent: its "until end of turn" effects, plus
