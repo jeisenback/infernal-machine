@@ -16,12 +16,13 @@ from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .cards import Card, parse_decklist
+from . import brackets
+from .cards import Card, Deck, parse_decklist
 from .commander import can_be_commander, copy_limit
-from .composition import DRAW, MASS, RAMP, TARGETED, TEMPLATE, roles
+from .composition import DRAW, MASS, RAMP, TARGETED, TEMPLATE, analyze_composition, format_composition, roles
 from .creature_types import CREATURE_TYPES
 from .filters import subtypes_of
-from .manabase import pips
+from .manabase import analyze_mana_base, format_mana_base, pips
 from .report import unsupported_lines
 
 THEME, LANDS, OTHER = "theme", "lands", "other"
@@ -133,6 +134,9 @@ class Build:
             return False
         self.cards.append(self._removed.pop())
         return True
+
+    def can_undo(self) -> bool:
+        return bool(self._removed)
 
     def size(self) -> int:
         return len(self.cards) + 1
@@ -306,3 +310,43 @@ def save(build: Build, path: Path) -> None:
 
 def default_path(build: Build) -> Path:
     return Path("decks") / (re.sub(r'[\\/:*?"<>|]', "-", build.commander.card.name) + ".txt")
+
+
+FULL_CHECK_AT = 90  # the mana base and the goldfish pace mean nothing for a deck much short of 100 cards
+
+
+def to_deck(build: Build, index: dict[str, Entry]) -> Deck:
+    return Deck([build.commander.card], [index[name].card for name in build.cards], [], format="commander")
+
+
+def engine_check(build: Build, index: dict[str, Entry], games: int = 8) -> dict:
+    """The engine's look at the deck so far: its composition and Bracket floor at any size; its mana base and goldfish pace once it
+    has FULL_CHECK_AT cards. The cards the engine can't play are counted, as its numbers are a floor."""
+    deck, size = to_deck(build, index), build.size()
+    result: dict = {"composition": format_composition(analyze_composition(deck)), "bracket": brackets.analyze(deck).floor,
+                    "unplayable": sum(1 for e in [build.commander, *(index[n] for n in build.cards)] if not e.playable),
+                    "cards": size, "mana_base": None, "pace": None, "waiting": None}
+    if size < FULL_CHECK_AT:
+        result["waiting"] = f"Waiting for {FULL_CHECK_AT} cards ({size} in)."
+        return result
+    base = analyze_mana_base(deck)
+    result["mana_base"] = format_mana_base(base) if base else "Mana base: the deck has no colored mana symbols."
+    result["pace"] = brackets.pace(deck, games).kill_turn
+    return result
+
+
+def card_json(entry: Entry, words: Sequence[str]) -> dict:
+    card = entry.card
+    return {"name": card.name, "mana_cost": card.mana_cost, "type_line": card.type_line, "oracle_text": card.oracle_text,
+            "rank": entry.rank, "playable": entry.playable, "fit": fits(card, words), "land": entry.land}
+
+
+def deck_state(build: Build, index: dict[str, Entry]) -> dict:
+    """What the board shows: the commander, the theme, the counts and each group's cards against its template target."""
+    words = build.words()
+    targets = {**TEMPLATE, LANDS: TEMPLATE["lands"]}
+    groups = build.groups(index)
+    return {"commander": card_json(build.commander, words), "theme": list(build.theme), "words": list(words), "size": build.size(),
+            "playable": sum(1 for e in [build.commander, *(index[n] for n in build.cards)] if e.playable),
+            "groups": {g: {"target": targets.get(g), "cards": [card_json(index[n], words) for n in groups[g]]} for g in GROUPS},
+            "suggest_role": suggest_role(build, index), "can_undo": build.can_undo()}

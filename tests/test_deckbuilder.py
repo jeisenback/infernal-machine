@@ -10,7 +10,7 @@ import tempfile
 from pathlib import Path
 
 from infernal_machine.deckbuilder import (LANDS, OTHER, THEME, Build, basics_split, build_index, commanders, fits, land_suggestions,
-                                       default_path, from_decklist, save, search, suggest, suggest_role, theme_words, to_decklist)
+                                       FULL_CHECK_AT, card_json, deck_state, default_path, engine_check, from_decklist, save, search, suggest, suggest_role, theme_words, to_decklist)
 from tests.helpers import deckbuilder_pool, deckbuilder_raw
 
 POOL = deckbuilder_pool()
@@ -217,6 +217,46 @@ class DecklistTests(unittest.TestCase):
         self.assertEqual(path.parent, Path("decks"))
         self.assertNotRegex(path.name, r"[/:?]")
         self.assertEqual(default_path(krenko()), Path("decks") / "Krenko, Mob Boss.txt")
+
+
+class CheckTests(unittest.TestCase):
+    def test_a_short_deck_skips_mana_base_and_pace(self):
+        result = engine_check(krenko(cards=["Sol Ring", "Mountain", "Lightning Bolt", "Goblin Chieftain"]), INDEX)
+        self.assertIsNone(result["mana_base"])
+        self.assertIsNone(result["pace"])
+        self.assertEqual(result["waiting"], "Waiting for 90 cards (5 in).")
+        self.assertIn("ramp", result["composition"])
+        self.assertIsInstance(result["bracket"], int)
+        self.assertEqual(result["cards"], 5)
+
+    def test_a_90_card_deck_runs_everything(self):
+        build = krenko(cards=["Sol Ring"] + ["Mountain"] * (FULL_CHECK_AT - 2))
+        self.assertEqual(build.size(), FULL_CHECK_AT)
+        result = engine_check(build, INDEX, games=2)
+        self.assertIsNone(result["waiting"])
+        self.assertIn("Mana base", result["mana_base"])
+        self.assertTrue(result["pace"] is None or isinstance(result["pace"], int))
+
+    def test_unplayable_cards_are_counted(self):
+        build = krenko(cards=["Forked Lightning", "Sol Ring"])
+        self.assertEqual(engine_check(build, INDEX)["unplayable"], 1)
+        self.assertEqual(deck_state(build, INDEX)["playable"], build.size() - 1)
+
+    def test_deck_state_targets(self):
+        state = deck_state(krenko(cards=["Sol Ring"]), INDEX)
+        self.assertEqual(state["groups"][LANDS]["target"], 38)
+        self.assertEqual(state["groups"][RAMP]["target"], 10)
+        self.assertIsNone(state["groups"][THEME]["target"])
+        self.assertEqual(state["groups"][RAMP]["cards"][0]["name"], "Sol Ring")
+        self.assertEqual(state["size"], 2)
+        self.assertEqual(state["suggest_role"], DRAW)
+        self.assertFalse(state["can_undo"])
+        self.assertEqual(state["words"], ["goblin", "warrior"])
+
+    def test_card_json(self):
+        sol = card_json(INDEX["Sol Ring"], ())
+        self.assertEqual((sol["name"], sol["playable"], sol["fit"], sol["land"], sol["rank"]), ("Sol Ring", True, None, False, 1))
+        self.assertEqual(card_json(INDEX["Goblin Chieftain"], ("goblin",))["fit"], "goblin")
 
 
 if __name__ == "__main__":
