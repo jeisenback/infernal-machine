@@ -2,29 +2,39 @@
 
 import http.client
 import json
+import os
 import tempfile
 import threading
 import unittest
 from pathlib import Path
 from unittest import mock
 
-from infernal_machine.deckbuilder import build_index, main
-from infernal_machine.deckbuilder_web import BuilderServer, Session
+from infernal_machine.deckbuilder import Build, build_index, index_rows, main, to_decklist
+from infernal_machine.deckbuilder_web import BuilderServer, Session, answer, answer_json, browser_session
 from tests.helpers import deckbuilder_pool
 
 INDEX = build_index(deckbuilder_pool())
 W = "infernal_machine/deckbuilder_web.py"
 
 MUTATIONS = [
-    (W, "            if not session.check_running:", "            if True:", "one check at a time"),
+    (W, "        if session.check_running:\n            return {\"running\": True}, False", "        if False:\n            pass",
+     "one check at a time"),
     (W, "            if self.index is not None and self.path is not None and self.path.exists():", "            if False:",
      "open the file given at the start"),
-    (W, "            if not self.session.ready.is_set() or self.session.error:", "            if not self.session.ready.is_set():",
-     "a failed load answers 503"),
-    (W, "            if target.exists():", "            if False:", "never over a saved deck"),
-    (W, "            if not can_be_commander(entry.card):", "            if False:", "only a commander leads"),
-    (W, "            build.cards, build._removed = before, removed", "            pass", "a failed save changes nothing"),
-    (W, "            count = min(count, 100 - build.size())", "            pass", "basics stop at 100"),
+    (W, "        if not session.ready.is_set() or session.error:", "        if not session.ready.is_set():", "a failed load answers 503"),
+    (W, "            if target.exists():\n                raise _Refused(409, {\"error\": f\"{target} already exists: open it, or move it away to start over\"})",
+     "            if False:\n                pass", "never over a saved deck"),
+    (W, "        if not can_be_commander(entry.card):", "        if False:", "only a commander leads"),
+    (W, "        build.cards, build._removed, session.path = before, removed, path_before", "        pass", "a failed save changes nothing"),
+    (W, "        count = min(count, 100 - build.size())", "        pass", "basics stop at 100"),
+    (W, "        if self.in_browser:\n            return", "        if False:\n            return", "no files in the browser"),
+    (W, '    return {**deck_state(build, _index(session)), "decklist": to_decklist(build)}', "    return deck_state(build, _index(session))",
+     "the decklist in each deck state"),
+    (W, "            if target.exists():\n                raise _Refused(409, {\"error\": f\"{target} already exists: open it, or move it away to keep this deck\"})",
+     "            if False:\n                pass", "a text deck never over a saved deck"),
+    (W, "            if session.in_browser:\n                session.check()", "            if False:\n                session.check()",
+     "the check runs inline in the browser"),
+    (W, "        if not session.in_browser:\n            # a file named", "        if True:\n            # a file named", "no start file in the browser"),
 ]
 
 
@@ -223,6 +233,102 @@ class ServerTests(unittest.TestCase):
                 threading.Event().wait(0.05)
             self.assertEqual(body, {"running": False, "result": {"composition": "ok"}})
             self.assertEqual(len(calls), 1)
+
+
+KRENKO_LIST = "Commander\n1 Krenko, Mob Boss\n\nDeck\n1 Sol Ring\n"
+
+
+class AnswerTests(unittest.TestCase):
+    """The transport-free entry point, as the browser's worker calls it."""
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        here = os.getcwd()
+        os.chdir(directory.name)
+        self.addCleanup(os.chdir, here)
+
+    def call(self, session, method, path, body=None, query=None):
+        return answer(session, method, path, query or {}, body or {})
+
+    def browser(self):
+        session = Session(lambda: INDEX, in_browser=True)
+        self.assertTrue(session.ready.is_set())  # loaded inline: a browser has no threads
+        return session
+
+    def test_browser_session_saves_no_file(self):
+        session = self.browser()
+        status, state = self.call(session, "POST", "/start", {"commander": "Krenko, Mob Boss", "theme": ["tokens"]})
+        self.assertEqual(status, 200)
+        self.assertTrue(state["decklist"].startswith("// theme: tokens"))
+        status, state = self.call(session, "POST", "/add", {"name": "Sol Ring"})
+        self.assertEqual(status, 200)
+        self.assertIn("1 Sol Ring", state["decklist"])
+        self.assertFalse(Path("decks").exists())
+
+    def test_the_deck_state_has_the_decklist(self):
+        session = self.browser()
+        self.call(session, "POST", "/start", {"commander": "Krenko, Mob Boss"})
+        self.assertIn("1 Krenko, Mob Boss", self.call(session, "GET", "/deck")[1]["decklist"])
+
+    def test_open_from_text(self):
+        session = self.browser()
+        status, state = self.call(session, "POST", "/open", {"text": KRENKO_LIST})
+        self.assertEqual((status, state["size"], session.path), (200, 2, None))
+
+    def test_open_from_text_with_an_unknown_card_is_refused(self):
+        session = self.browser()
+        self.call(session, "POST", "/open", {"text": KRENKO_LIST})
+        status, body = self.call(session, "POST", "/open", {"text": KRENKO_LIST + "1 No Such Card\n"})
+        self.assertEqual(status, 400)
+        self.assertIn("No Such Card", body["error"])
+        self.assertEqual(self.call(session, "GET", "/deck")[1]["size"], 2)  # the deck open before is still open
+
+    def test_local_text_deck_never_overwrites_a_file(self):
+        session = Session(lambda: INDEX)
+        self.assertTrue(session.ready.wait(10))
+        self.assertEqual(self.call(session, "POST", "/open", {"text": KRENKO_LIST})[0], 200)
+        saved = Path("decks/Krenko, Mob Boss.txt")
+        saved.parent.mkdir()
+        saved.write_text("mine", encoding="utf-8")
+        status, body = self.call(session, "POST", "/add", {"name": "Arcane Signet"})
+        self.assertEqual(status, 409)
+        self.assertIn("already exists", body["error"])
+        self.assertEqual(saved.read_text(encoding="utf-8"), "mine")
+        self.assertEqual(self.call(session, "GET", "/deck")[1]["size"], 2)
+
+    def test_local_text_deck_saves_where_no_file_is(self):
+        session = Session(lambda: INDEX)
+        self.assertTrue(session.ready.wait(10))
+        self.call(session, "POST", "/open", {"text": KRENKO_LIST})
+        self.assertEqual(self.call(session, "POST", "/add", {"name": "Arcane Signet"})[0], 200)
+        self.assertIn("1 Arcane Signet", Path("decks/Krenko, Mob Boss.txt").read_text(encoding="utf-8"))
+
+    def test_browser_check_runs_inline(self):
+        session = self.browser()
+        self.call(session, "POST", "/start", {"commander": "Krenko, Mob Boss"})
+        with mock.patch("infernal_machine.deckbuilder_web.threading.Thread", side_effect=RuntimeError("can't start new thread")):  # as Pyodide
+            self.assertEqual(self.call(session, "POST", "/check"), (200, {"running": True}))
+        status, body = self.call(session, "GET", "/check")
+        self.assertEqual((status, body["running"]), (200, False))
+        self.assertIn("bracket", body["result"])
+
+    def test_browser_check_error_keeps_the_board(self):
+        session = self.browser()
+        self.call(session, "POST", "/start", {"commander": "Krenko, Mob Boss"})
+        with mock.patch("infernal_machine.deckbuilder_web.engine_check", side_effect=RuntimeError("boom")):
+            self.call(session, "POST", "/check")
+        self.assertIn("boom", self.call(session, "GET", "/check")[1]["result"]["error"])
+        self.assertEqual(self.call(session, "GET", "/deck")[0], 200)
+
+    def test_unknown_path_is_404(self):
+        self.assertEqual(self.call(self.browser(), "GET", "/nothing")[0], 404)
+
+    def test_answer_json_round_trips(self):
+        session = browser_session(json.dumps(index_rows(INDEX)))
+        reply = json.loads(answer_json(session, json.dumps({"method": "GET", "path": "/status", "query": {}, "body": {}})))
+        self.assertEqual(reply["status"], 200)
+        self.assertTrue(reply["body"]["ready"])
 
 
 class CommandTests(unittest.TestCase):
