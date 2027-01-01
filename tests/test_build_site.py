@@ -16,10 +16,13 @@ site = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(site)
 
 B = "tools/build_site.py"
+P = ".github/workflows/pages.yml"
 
 MUTATIONS = [
     (B, '    page = page.replace(MARKER, MARKER.replace("false", "true"))', "    pass", "the page runs in the browser"),
     (B, '        if path.suffix == ".py" and "__pycache__" not in path.parts', "        if True", "only the engine's Python"),
+    (P, "npm install --no-save playwright@1.63.0", "npm install --no-save playwright", "Playwright pinned"),
+    (P, "  contents: read  # only the deploy job", "  contents: read\n  pages: write\n  id-token: write  # only the deploy job", "only deploy publishes"),
 ]
 
 
@@ -60,6 +63,27 @@ class BuildSiteTests(unittest.TestCase):
     def test_a_page_without_the_marker_is_refused(self):
         with self.assertRaisesRegex(ValueError, "IN_BROWSER"):
             site.browser_page("<html>no marker</html>")
+
+
+class PagesWorkflowTests(unittest.TestCase):
+    """The workflow that deploys the site (.github/workflows/pages.yml): only its deploy job may publish, and the smoke test that
+    gates the deploy doesn't change under it."""
+
+    def setUp(self):
+        self.text = (Path(__file__).resolve().parent.parent / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
+
+    def test_only_the_deploy_job_may_publish(self):
+        top = self.text.split("\njobs:")[0]
+        self.assertNotIn("pages: write", top)
+        self.assertNotIn("id-token: write", top)
+        deploy = self.text.split("\n  deploy:")[1]
+        self.assertIn("pages: write", deploy)
+        self.assertIn("id-token: write", deploy)
+        self.assertEqual(self.text.count("pages: write"), 1)
+
+    def test_playwright_is_pinned(self):
+        self.assertRegex(self.text, r"npm install --no-save playwright@\d+\.\d+\.\d+\b")
+        self.assertRegex(self.text, r"npx playwright@\d+\.\d+\.\d+ install")
 
 
 if __name__ == "__main__":

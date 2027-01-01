@@ -14,9 +14,7 @@ on:
     - cron: "13 7 * * 2"  # Tuesdays
   workflow_dispatch:
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: read  # only the deploy job may publish: the build job runs npm packages
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -43,19 +41,21 @@ jobs:
           node-version: "22"
       - name: Install Playwright and Chromium
         run: |
-          npm install --no-save playwright
-          npx playwright install --with-deps chromium
+          npm install --no-save playwright@1.63.0
+          npx playwright@1.63.0 install --with-deps chromium
       - name: Smoke-test the site in Chromium
         run: |
           python -m http.server -d site 8800 &
           node tools/site_smoke.js http://localhost:8800/
-      - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

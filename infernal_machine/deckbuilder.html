@@ -149,20 +149,32 @@ function busy() {
   if (inFlight === 0 && state) $("undo").disabled = !state.can_undo;
 }
 
+// The browser's storage, or null where it is refused (site data blocked, some privacy modes): the builder works without it, only
+// keeping decks needs it, so every use of it goes through here and never stops the page.
+function storage() { try { return window.localStorage; } catch (err) { return null; } }
+
+function storedText(name) {
+  try { return JSON.parse(storage()?.getItem(STORE + "deck:" + name) ?? "null")?.text ?? null; } catch (err) { return null; }
+}
+
 function stored() {
-  const decks = [];
-  for (let i = 0; i < localStorage.length; i++) {
-    const key = localStorage.key(i);
-    if (key.startsWith(STORE + "deck:")) {
-      try { decks.push({name: key.slice((STORE + "deck:").length), ...JSON.parse(localStorage.getItem(key))}); } catch (err) { /* not ours */ }
+  const decks = [], s = storage();
+  try {
+    for (let i = 0; s && i < s.length; i++) {
+      const key = s.key(i);
+      if (key.startsWith(STORE + "deck:")) {
+        try { decks.push({name: key.slice((STORE + "deck:").length), ...JSON.parse(s.getItem(key))}); } catch (err) { /* not ours */ }
+      }
     }
-  }
+  } catch (err) { return []; }
   return decks.sort((a, b) => (b.changed || "").localeCompare(a.changed || ""));
 }
 
 function keep(next) {
   $("save-error").textContent = "";
   try {
+    const localStorage = storage();
+    if (!localStorage) throw new Error("no storage");
     localStorage.setItem(STORE + "deck:" + next.commander.name,
                          JSON.stringify({text: next.decklist, size: next.size, changed: new Date().toISOString()}));
     localStorage.setItem(STORE + "last", next.commander.name);
@@ -299,7 +311,7 @@ async function findLeaders() {
 }
 
 function replaces(name) {
-  return IN_BROWSER && localStorage.getItem(STORE + "deck:" + name) !== null
+  return IN_BROWSER && storedText(name) !== null
     && !confirm(`This browser already has a deck for ${name}. Replace it?`);
 }
 
@@ -326,6 +338,10 @@ function showStart() {
   $("open-path-box").hidden = IN_BROWSER;
   $("saved-box").hidden = !IN_BROWSER;
   if (!IN_BROWSER) return;
+  if (!storage()) {
+    $("saved").replaceChildren(el("p", {class: "dim"}, "This browser won't let the page keep decks; use Download on the board to keep yours."));
+    return;
+  }
   const decks = stored();
   $("saved").replaceChildren(...(decks.length ? decks.map((d) => el("div", {class: "row"},
     el("div", {}, el("div", {class: "name"}, d.name), el("div", {class: "dim"}, `${d.size} cards, changed ${new Date(d.changed).toLocaleString()}`)),
@@ -333,7 +349,7 @@ function showStart() {
       el("button", {type: "button", onclick: () => openText(d.text, false)}, "Open"),
       el("button", {type: "button", onclick: () => {
         if (!confirm(`Delete the deck for ${d.name} from this browser?`)) return;
-        localStorage.removeItem(STORE + "deck:" + d.name);
+        try { storage()?.removeItem(STORE + "deck:" + d.name); } catch (err) { /* refused: the list shows it still there */ }
         showStart();
       }}, "Delete")))) : [el("p", {class: "dim"}, "None yet.")]));
 }
@@ -389,8 +405,12 @@ async function bootInBrowser() {
     if (m.stage) { $("loading-text").textContent = m.stage + "..."; return; }
     if (m.fatal) { fatal(m.fatal); return; }
     if (m.ready) {
-      const last = localStorage.getItem(STORE + "last"), saved = last && localStorage.getItem(STORE + "deck:" + last);
-      if (saved) { await openText(JSON.parse(saved).text, false); } else { showStart(); }
+      try {
+        let last = null;
+        try { last = storage()?.getItem(STORE + "last") ?? null; } catch (err) { /* refused */ }
+        const text = last && storedText(last);
+        if (text) { await openText(text, false); } else { showStart(); }
+      } catch (err) { fatal(`The page couldn't start: ${err.message}`); }
       return;
     }
     const pending = waiting.get(m.id);
