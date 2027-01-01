@@ -1,0 +1,64 @@
+name: pages
+# The deck builder at https://jeisenback.github.io/infernal-machine/ (docs/deck-builder.md, "On the web"): the site is rebuilt when the
+# engine changes (so "playable" matches main), weekly (new cards), or by hand, and deployed only if a browser smoke test passes on it.
+# Needs Settings > Pages > Source: "GitHub Actions", once.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "infernal_machine/**"
+      - "tools/build_site.py"
+      - "tools/site_smoke.js"
+      - ".github/workflows/pages.yml"
+  schedule:
+    - cron: "13 7 * * 2"  # Tuesdays
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Get this week's cache key
+        id: week
+        run: echo "week=$(date +%G-%V)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: .cache/commander_pool.json
+          key: pools-commander-${{ steps.week.outputs.week }}
+      - name: Build the site
+        run: python tools/build_site.py --pool .cache/commander_pool.json --out site --workers 4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Smoke-test the site in Chromium
+        run: |
+          python -m http.server -d site 8800 &
+          node tools/site_smoke.js http://localhost:8800/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
