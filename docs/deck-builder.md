@@ -35,7 +35,7 @@ removed.
 The header counts the cards and how many of them the engine can play ("13 of 13 playable by the engine"). A card it can't play yet is
 tagged "engine can't play yet": it is still a card for your table, but the engine check reads it as doing nothing.
 
-The side panel searches every card you may add (in the commander's color identity, one copy unless the card allows more), by name or
+The side panel searches every card you may add (in the commander's color identity, one copy unless the card allows more, and none once the deck has 100 cards), by name or
 rules text, with filters for a role, "fits theme" and a mana value cap. With nothing typed it suggests cards for the spell role furthest
 under its target (the smallest share of its target; ramp, card advantage, targeted disruption, mass disruption break a tie), and for the
 theme once all four are at target. Suggestions never include lands: **Fill lands** in the lands group lists the nonbasic lands that make

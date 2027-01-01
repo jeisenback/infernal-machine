@@ -19,7 +19,7 @@ from pathlib import Path
 
 from . import brackets
 from .cards import Card, Deck, parse_decklist
-from .commander import can_be_commander, copy_limit
+from .commander import DECK_SIZE, can_be_commander, copy_limit
 from .composition import DRAW, MASS, RAMP, TARGETED, TEMPLATE, analyze_composition, format_composition, roles
 from .creature_types import CREATURE_TYPES
 from .filters import subtypes_of
@@ -109,6 +109,8 @@ class Build:
         card = entry.card
         if card.name == self.commander.card.name:
             return f"{card.name} is the commander"
+        if self.size() >= DECK_SIZE:  # CR 903.5a: exactly 100 cards, the commander included
+            return f"The deck already has {DECK_SIZE} cards"
         if not set(card.color_identity) <= set(self.commander.card.color_identity):  # CR 903.4: within the commander's color identity
             return f"{card.name} is outside the commander's color identity"
         limit = copy_limit(card)  # CR 903.5b: one copy of each card but basic lands, unless its text says otherwise
@@ -135,7 +137,7 @@ class Build:
 
     def undo(self) -> bool:
         """Puts back the card removed last; False when there is none."""
-        if not self._removed:
+        if not self._removed or self.size() >= DECK_SIZE:
             return False
         self.cards.append(self._removed.pop())
         return True

@@ -37,6 +37,8 @@ MUTATIONS = [
     (D, "    if unknown:\n        raise", "    if False:\n        raise", "unknown cards named"),
     (D, "    if outside:", "    if False:", "cards outside the Deck section"),
     (D, "        if entry.card.name in self._removed:", "        if False:", "undo after adding again"),
+    (D, "        if self.size() >= DECK_SIZE:", "        if False:", "100 cards at most"),
+    (D, "        if not self._removed or self.size() >= DECK_SIZE:", "        if not self._removed:", "undo stops at 100"),
     (D, '    text = text.lstrip("\\ufeff")', "    text = text", "byte order mark"),
     (D, "        os.unlink(temporary)\n", "", "no temporary file left"),
 ]
@@ -101,6 +103,22 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(build.cards, ["Mountain", "Mountain"])
         self.assertIn("color identity", build.why_not(INDEX["Relentless Rats"]) or "")
         self.assertEqual(build.size(), 3)
+
+    def test_a_full_deck_takes_no_more_cards(self):
+        build = krenko(cards=["Mountain"] * 98)
+        self.assertEqual(build.size(), 99)
+        build.add(INDEX["Sol Ring"])
+        self.assertIn("100 cards", build.why_not(INDEX["Mountain"]) or "")
+        with self.assertRaises(ValueError):
+            build.add(INDEX["Lightning Bolt"])
+        self.assertEqual(build.size(), 100)
+
+    def test_undo_never_passes_100_cards(self):
+        build = krenko(cards=["Mountain"] * 98 + ["Sol Ring"])
+        build.remove("Sol Ring")
+        build.add(INDEX["Lightning Bolt"])
+        self.assertFalse(build.undo())
+        self.assertEqual(build.size(), 100)
 
     def test_remove_and_undo(self):
         build = krenko(cards=["Sol Ring"])
