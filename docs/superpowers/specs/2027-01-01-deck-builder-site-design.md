@@ -39,6 +39,7 @@ counts, minus and plus on basics), comes after and is not part of this design.
 - The richer board (piece 2).
 - Working offline after the first visit (a service worker). The browser's ordinary cache is enough.
 - Support for browsers without WebAssembly.
+- A guarantee on phones. Phones are best effort (the user's answer): the card data ships as designed, with no slimmer format or memory budget. The hand check includes a phone-sized screen in Chromium.
 
 ## Anti-goals (failure even if it works)
 
