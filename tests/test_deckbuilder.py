@@ -2,7 +2,8 @@
 
 import unittest
 
-from infernal_machine.cards import parse_decklist
+from infernal_machine.cards import CARD_FORMAT, parse_decklist
+import json
 from infernal_machine.composition import DRAW, MASS, RAMP, TARGETED
 import dataclasses
 import os
@@ -10,7 +11,8 @@ import tempfile
 from pathlib import Path
 
 from infernal_machine.deckbuilder import (LANDS, OTHER, THEME, Build, basics_split, build_index, commanders, fits, land_suggestions,
-                                       FULL_CHECK_AT, card_json, deck_state, default_path, engine_check, from_decklist, save, search, suggest, suggest_role, theme_words, to_decklist)
+                                       FULL_CHECK_AT, card_json, deck_state, default_path, engine_check, from_decklist, save, search, suggest, suggest_role, theme_words, to_decklist,
+                                       index_from_rows, index_rows)
 from tests.helpers import deckbuilder_pool, deckbuilder_raw
 
 POOL = deckbuilder_pool()
@@ -38,6 +40,7 @@ MUTATIONS = [
     (D, "    if outside:", "    if False:", "cards outside the Deck section"),
     (D, "        if entry.card.name in self._removed:", "        if False:", "undo after adding again"),
     (D, "        if self.size() >= DECK_SIZE:", "        if False:", "100 cards at most"),
+    (D, "    if data.get(\"format\") != CARD_FORMAT:", "    if False:", "card data format checked"),
     (D, "        if not self._removed or self.size() >= DECK_SIZE:", "        if not self._removed:", "undo stops at 100"),
     (D, '    text = text.lstrip("\\ufeff")', "    text = text", "byte order mark"),
     (D, "        os.unlink(temporary)\n", "", "no temporary file left"),
@@ -74,6 +77,20 @@ def krenko(*theme, cards=()):
 
 def card(name):
     return INDEX[name].card
+
+
+class CardDataTests(unittest.TestCase):
+    def test_card_data_round_trips(self):
+        index = build_index(POOL)
+        back = index_from_rows(json.loads(json.dumps(index_rows(index))))
+        self.assertEqual(set(back), set(index))
+        for name, entry in index.items():
+            self.assertEqual((back[name].card, back[name].rank, back[name].roles, back[name].playable),
+                             (entry.card, entry.rank, entry.roles, entry.playable), name)
+
+    def test_card_data_in_another_format_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "Rebuild the site"):
+            index_from_rows({"format": CARD_FORMAT - 1, "cards": []})
 
 
 class BuildTests(unittest.TestCase):
