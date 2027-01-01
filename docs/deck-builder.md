@@ -52,7 +52,7 @@ many cards the engine couldn't play, as its numbers are a floor.
 
 ## In a container
 
-The repository's `Dockerfile` runs the builder with nothing installed but Docker:
+The repository's `Dockerfile` runs the builder with nothing installed but Docker. `tools/deckbuilder-docker.sh` does all of the following in one step (its arguments go to the builder); by hand:
 
 ```
 docker build -t infernal-deckbuilder .
