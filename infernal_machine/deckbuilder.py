@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import brackets
-from .cards import Card, Deck, parse_decklist
+from .cards import CARD_FORMAT, Card, Deck, parse_decklist
 from .commander import DECK_SIZE, can_be_commander, copy_limit
 from .composition import DRAW, MASS, RAMP, TARGETED, TEMPLATE, analyze_composition, format_composition, roles
 from .creature_types import CREATURE_TYPES
@@ -71,6 +71,21 @@ def build_index(raw: list[dict], workers: int = 1) -> dict[str, Entry]:
         size = -(-len(raw) // workers)
         with ProcessPoolExecutor(workers) as pool:
             entries = [e for chunk in pool.map(_entries, [raw[i:i + size] for i in range(0, len(raw), size)]) for e in chunk]
+    return {e.card.name: e for e in entries}
+
+
+def index_rows(index: dict[str, Entry]) -> dict:
+    """The index as JSON-ready data, for the site (docs/deck-builder.md): each card with its rank, roles and playability, worked out
+    once so a browser never has to."""
+    return {"format": CARD_FORMAT, "cards": [{"card": e.card.to_dict(), "rank": e.rank, "roles": sorted(e.roles), "playable": e.playable}
+                                             for e in index.values()]}
+
+
+def index_from_rows(data: dict) -> dict[str, Entry]:
+    """The index back from `index_rows`. Card data written by an engine with another card format is refused, not misread."""
+    if data.get("format") != CARD_FORMAT:
+        raise ValueError(f"The card data is in format {data.get('format')}; this engine reads format {CARD_FORMAT}. Rebuild the site.")
+    entries = (Entry(Card.from_dict(r["card"]), r["rank"], frozenset(r["roles"]), r["playable"]) for r in data["cards"])
     return {e.card.name: e for e in entries}
 
 
