@@ -21,6 +21,10 @@ MUTATIONS = [
      "open the file given at the start"),
     (W, "            if not self.session.ready.is_set() or self.session.error:", "            if not self.session.ready.is_set():",
      "a failed load answers 503"),
+    (W, "            if target.exists():", "            if False:", "never over a saved deck"),
+    (W, "            if not can_be_commander(entry.card):", "            if False:", "only a commander leads"),
+    (W, "            build.cards, build._removed = before, removed", "            pass", "a failed save changes nothing"),
+    (W, "            count = min(count, 100 - build.size())", "            pass", "basics stop at 100"),
 ]
 
 
@@ -132,6 +136,47 @@ class ServerTests(unittest.TestCase):
             self.assertEqual(len(state["groups"]["lands"]["cards"]), 3)
             leaders = self.request("GET", "/commanders?colors=R&theme=goblin")[1]
             self.assertEqual(leaders[0]["name"], "Krenko, Mob Boss")
+
+    def test_start_does_not_overwrite_an_existing_deck(self):
+        with tempfile.TemporaryDirectory() as directory, mock.patch("os.getcwd", return_value=directory):
+            old = Path(directory) / "decks" / "Krenko, Mob Boss.txt"
+            old.parent.mkdir()
+            old.write_text("Commander\n1 Krenko, Mob Boss\nDeck\n1 Sol Ring\n")
+            self.serve()
+            self.ready()
+            with mock.patch("infernal_machine.deckbuilder_web.default_path", return_value=old):
+                status, body = self.request("POST", "/start", {"commander": "Krenko, Mob Boss"})
+            self.assertEqual(status, 409)
+            self.assertIn("already exists", body["error"])
+            self.assertIn("1 Sol Ring", old.read_text())
+
+    def test_start_refuses_a_card_that_cant_be_a_commander(self):
+        self.serve()
+        self.ready()
+        status, body = self.request("POST", "/start", {"commander": "Sol Ring"})
+        self.assertEqual(status, 400)
+        self.assertIn("commander", body["error"])
+
+    def test_a_failed_save_answers_and_leaves_the_deck_as_it_was(self):
+        with tempfile.TemporaryDirectory() as directory:
+            self.start(Path(directory) / "k.txt")
+            with mock.patch("infernal_machine.deckbuilder_web.save", side_effect=OSError("disk full")):
+                status, body = self.request("POST", "/add", {"name": "Sol Ring"})
+            self.assertEqual(status, 500)
+            self.assertIn("disk full", body["error"])
+            self.assertEqual(self.request("GET", "/deck")[1]["size"], 1)
+
+    def test_bad_numbers_are_400(self):
+        with tempfile.TemporaryDirectory() as directory:
+            self.start(Path(directory) / "k.txt")
+            self.assertEqual(self.request("GET", "/search?mv=abc")[0], 400)
+            self.assertEqual(self.request("POST", "/basics", {"count": "many"})[0], 400)
+
+    def test_basics_stop_at_100_cards(self):
+        with tempfile.TemporaryDirectory() as directory:
+            self.start(Path(directory) / "k.txt")
+            state = self.request("POST", "/basics", {"count": 100000})[1]
+            self.assertEqual(state["size"], 100)
 
     def test_refused_add_is_400_with_the_reason(self):
         with tempfile.TemporaryDirectory() as directory:

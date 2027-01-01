@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import cast
 from urllib.parse import parse_qs, urlparse
 
+from .commander import can_be_commander
 from .deckbuilder import (Build, Entry, basics_split, card_json, commanders, deck_state, default_path, engine_check, from_decklist,
                           land_suggestions, save, search, suggest)
 
@@ -109,6 +110,8 @@ class _Handler(BaseHTTPRequestHandler):
                 self._json(200, result)
         except _Refused as refused:
             self._json(refused.status, refused.body)
+        except Exception as err:  # always answer: a page left with no reply shows only "Failed to fetch"
+            self._json(500, {"error": f"{type(err).__name__}: {err}"})
 
     def _index(self) -> dict[str, Entry]:
         return cast("dict[str, Entry]", self.session.index)
@@ -138,9 +141,11 @@ class _Handler(BaseHTTPRequestHandler):
         if path == "/deck":
             return deck_state(build, index)
         if path == "/search":
-            mv = query.get("mv")
-            found = search(build, index, query.get("q", ""), query.get("role") or None, query.get("fits") == "1",
-                           float(mv) if mv else None)
+            try:
+                mv = float(query["mv"]) if query.get("mv") else None
+            except ValueError:
+                raise _Refused(400, {"error": "mv must be a number"})
+            found = search(build, index, query.get("q", ""), query.get("role") or None, query.get("fits") == "1", mv)
             return [card_json(e, words) for e in found]
         if path == "/suggest":
             return [{"card": card_json(index[s.name], words), "reason": s.reason} for s in suggest(build, index)]
@@ -150,9 +155,17 @@ class _Handler(BaseHTTPRequestHandler):
         session, index = self.session, self._index()
         if path == "/start":
             theme = tuple(str(w).strip() for w in body.get("theme") or [] if str(w).strip())
-            session.build, session.check_result = Build(self._entry(body.get("commander")), theme), None
-            session.save()
-            return deck_state(session.build, index)
+            entry = self._entry(body.get("commander"))
+            if not can_be_commander(entry.card):
+                raise _Refused(400, {"error": f"{entry.card.name} can't be a commander"})
+            build = Build(entry, theme)
+            # a file named on the command line is this deck's; otherwise a new one, never over a deck already saved
+            target = session.path if session.path is not None and session.build is None else default_path(build)
+            if target.exists():
+                raise _Refused(409, {"error": f"{target} already exists: open it, or move it away to start over"})
+            save(build, target)
+            session.build, session.path, session.check_result = build, target, None
+            return deck_state(build, index)
         if path == "/open":
             try:
                 path_given = Path(str(body.get("path", "")))
@@ -170,6 +183,16 @@ class _Handler(BaseHTTPRequestHandler):
         if path not in ("/add", "/remove", "/undo", "/basics"):
             return None
         build = self._build()
+        before, removed = list(build.cards), list(build._removed)
+        try:
+            self._change(path, body, build, index)
+            session.save()
+        except BaseException:
+            build.cards, build._removed = before, removed  # the board and the file stay the same
+            raise
+        return deck_state(build, index)
+
+    def _change(self, path: str, body: dict, build: Build, index: dict[str, Entry]) -> None:
         if path == "/add":
             try:
                 build.add(self._entry(body.get("name")))
@@ -187,11 +210,10 @@ class _Handler(BaseHTTPRequestHandler):
                 count = int(body.get("count", 0))
             except (TypeError, ValueError):
                 raise _Refused(400, {"error": "count must be a number"})
+            count = min(count, 100 - build.size())  # a slip of the keyboard (100000) stops at a full deck
             for name, n in basics_split(build, index, count).items():
                 for _ in range(n):
                     build.add(self._entry(name))
-        session.save()
-        return deck_state(build, index)
 
     def _json(self, status: int, body: object) -> None:
         self._reply(status, json.dumps(body).encode("utf-8"), "application/json")

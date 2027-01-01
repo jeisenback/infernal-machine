@@ -121,6 +121,10 @@ class Build:
         if reason:
             raise ValueError(reason)
         self.cards.append(entry.card.name)
+        if entry.card.name in self._removed:  # so an undo can't bring back a copy that was just added again
+            self._removed.reverse()
+            self._removed.remove(entry.card.name)
+            self._removed.reverse()
 
     def remove(self, name: str) -> None:
         if name not in self.cards:
@@ -285,6 +289,7 @@ def to_decklist(build: Build) -> str:
 
 def from_decklist(text: str, index: dict[str, Entry]) -> Build:
     """The build a decklist file holds. ValueError, naming them, for cards the pool doesn't have, and for a file without a commander."""
+    text = text.lstrip("\ufeff")  # a byte order mark, as some Windows editors save
     first = text.lstrip().splitlines()[0] if text.strip() else ""
     theme = tuple(w.strip() for w in first[len(THEME_PREFIX):].split(",") if w.strip()) if first.startswith(THEME_PREFIX) else ()
     parsed = parse_decklist(text)
@@ -292,6 +297,10 @@ def from_decklist(text: str, index: dict[str, Entry]) -> Build:
     unknown = [n for n in [*parsed.commanders, *parsed.main] if n not in index and n.lower() not in lower]
     if unknown:
         raise ValueError("Not Commander-legal cards the builder knows: " + ", ".join(unknown))
+    outside = [*parsed.sideboard, *parsed.companion, *parsed.signature]
+    if outside:  # a blank line inside the Deck section starts a sideboard in parse_decklist; dropping those cards would lose them
+        raise ValueError("The builder reads only the Commander and Deck sections, with no blank line inside Deck. Cards outside them: "
+                         + ", ".join(outside))
     if len(parsed.commanders) != 1:
         raise ValueError("The file needs one card under a Commander header")
     find = lambda n: index[n] if n in index else index[lower[n.lower()]]  # noqa: E731
@@ -304,9 +313,13 @@ def save(build: Build, path: Path) -> None:
     """Writes the decklist to `path` (and its folder), through a temporary file so a half-written file never replaces it."""
     path.parent.mkdir(parents=True, exist_ok=True)
     handle, temporary = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
-    with os.fdopen(handle, "w", encoding="utf-8") as f:
-        f.write(to_decklist(build))
-    os.replace(temporary, path)
+    try:
+        with os.fdopen(handle, "w", encoding="utf-8") as f:
+            f.write(to_decklist(build))
+        os.replace(temporary, path)
+    except OSError:
+        os.unlink(temporary)
+        raise
 
 
 def default_path(build: Build) -> Path:

@@ -35,6 +35,10 @@ MUTATIONS = [
      "    words += [t.lower() for t in subtypes_of(commander)]", "creature types only"),
     (D, "        return {COLORLESS_BASIC: count}", "        return {}", "Wastes for a colorless deck"),
     (D, "    if unknown:\n        raise", "    if False:\n        raise", "unknown cards named"),
+    (D, "    if outside:", "    if False:", "cards outside the Deck section"),
+    (D, "        if entry.card.name in self._removed:", "        if False:", "undo after adding again"),
+    (D, '    text = text.lstrip("\\ufeff")', "    text = text", "byte order mark"),
+    (D, "        os.unlink(temporary)\n", "", "no temporary file left"),
 ]
 INDEX = build_index(POOL)
 
@@ -107,6 +111,13 @@ class BuildTests(unittest.TestCase):
         self.assertFalse(build.undo())
         with self.assertRaises(KeyError):
             build.remove("Lightning Bolt")
+
+    def test_undo_never_brings_back_a_second_copy(self):
+        build = krenko(cards=["Sol Ring"])
+        build.remove("Sol Ring")
+        build.add(INDEX["Sol Ring"])
+        self.assertFalse(build.undo())
+        self.assertEqual(build.cards, ["Sol Ring"])
 
     def test_groups_list_a_card_in_its_role_and_theme(self):
         build = krenko("artifact", cards=["Sol Ring", "Goblin Chieftain", "Mountain", "Forked Lightning", "Faithless Looting"])
@@ -233,6 +244,25 @@ class DecklistTests(unittest.TestCase):
     def test_a_line_it_cant_read_is_a_value_error(self):
         with self.assertRaises(ValueError):
             from_decklist("Commander\nKrenko without a count\n", INDEX)
+
+    def test_cards_after_a_blank_line_or_a_sideboard_are_refused(self):
+        for text in ("Commander\n1 Krenko, Mob Boss\n\nDeck\n1 Sol Ring\n\n1 Mountain\n",
+                     "Commander\n1 Krenko, Mob Boss\nDeck\n1 Sol Ring\nSideboard\n1 Mountain\n"):
+            with self.assertRaises(ValueError) as caught:
+                from_decklist(text, INDEX)
+            self.assertIn("Mountain", str(caught.exception))
+
+    def test_a_file_saved_with_a_byte_order_mark_opens(self):
+        build = from_decklist("\ufeff// theme: tokens\nCommander\n1 Krenko, Mob Boss\n", INDEX)
+        self.assertEqual(build.theme, ("tokens",))
+
+    def test_a_failed_save_leaves_no_temporary_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "taken"
+            target.mkdir()
+            with self.assertRaises(OSError):
+                save(krenko(), target)
+            self.assertEqual(os.listdir(directory), ["taken"])
 
     def test_save_writes_the_file(self):
         with tempfile.TemporaryDirectory() as directory:
