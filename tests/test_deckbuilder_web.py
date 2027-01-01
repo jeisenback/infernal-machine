@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from infernal_machine.deckbuilder import build_index
+from infernal_machine.deckbuilder import build_index, main
 from infernal_machine.deckbuilder_web import BuilderServer, Session
 from tests.helpers import deckbuilder_pool
 
@@ -223,6 +223,36 @@ class ServerTests(unittest.TestCase):
                 threading.Event().wait(0.05)
             self.assertEqual(body, {"running": False, "result": {"composition": "ok"}})
             self.assertEqual(len(calls), 1)
+
+
+class CommandTests(unittest.TestCase):
+    def serve_with(self, *argv):
+        served = {}
+
+        class FakeServer:
+            def __init__(self, session, host="127.0.0.1", port=8766):
+                served.update(host=host, port=port)
+                self.url = f"http://{host}:{port}/"
+
+            def serve_forever(self):
+                pass
+
+            def server_close(self):
+                pass
+
+        with mock.patch("infernal_machine.deckbuilder_web.BuilderServer", FakeServer), \
+                mock.patch("infernal_machine.deckbuilder_web.Session"), mock.patch("builtins.print") as shown:
+            self.assertEqual(main(["--no-browser", "--pool", "/nonexistent.json", *argv]), 0)
+        self.printed = " ".join(str(call.args[0]) for call in shown.call_args_list)
+        return served
+
+    def test_the_page_is_local_by_default(self):
+        self.assertEqual(self.serve_with(), {"host": "127.0.0.1", "port": 8766})
+
+    def test_host_lets_a_container_serve_the_page(self):
+        self.assertEqual(self.serve_with("--host", "0.0.0.0", "--port", "9000"), {"host": "0.0.0.0", "port": 9000})
+        self.assertIn("http://localhost:9000/", self.printed)  # 0.0.0.0 is no address to open in a browser
+        self.assertNotIn("0.0.0.0", self.printed)
 
 
 if __name__ == "__main__":

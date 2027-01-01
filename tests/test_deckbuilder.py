@@ -41,6 +41,7 @@ MUTATIONS = [
     (D, "        if not self._removed or self.size() >= DECK_SIZE:", "        if not self._removed:", "undo stops at 100"),
     (D, '    text = text.lstrip("\\ufeff")', "    text = text", "byte order mark"),
     (D, "        os.unlink(temporary)\n", "", "no temporary file left"),
+    (D, "        os.chmod(temporary, 0o666 & ~umask)", "        pass", "ordinary file permissions"),
 ]
 INDEX = build_index(POOL)
 
@@ -281,6 +282,16 @@ class DecklistTests(unittest.TestCase):
             with self.assertRaises(OSError):
                 save(krenko(), target)
             self.assertEqual(os.listdir(directory), ["taken"])
+
+    def test_a_saved_file_has_ordinary_permissions(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "k.txt"
+            old = os.umask(0o022)
+            try:
+                save(krenko(), path)
+            finally:
+                os.umask(old)
+            self.assertEqual(path.stat().st_mode & 0o777, 0o644)  # not the temporary file's owner-only 0600
 
     def test_save_writes_the_file(self):
         with tempfile.TemporaryDirectory() as directory:

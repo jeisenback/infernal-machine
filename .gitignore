@@ -4,3 +4,6 @@ __pycache__/
 .heartbeat
 
 .scratch_*
+
+# The deck builder container's data folder (docs/deck-builder.md)
+deckbuilder-data/
