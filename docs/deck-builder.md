@@ -3,6 +3,9 @@
 A page in your browser for building a Commander deck from scratch, card by card, for a real table. It never builds the deck for you:
 it shows candidates and keeps count while you pick. Every Commander-legal card is offered, whether or not this engine can play it.
 
+**On the web** it is at <https://jeisenback.github.io/infernal-machine/>, with nothing to install (see "On the web" below). To run it
+on your own machine instead:
+
 ```
 python -m infernal_machine.deckbuilder                 # start a new deck
 python -m infernal_machine.deckbuilder my_deck.txt     # open a deck and save to that file
@@ -22,7 +25,7 @@ creatures (and cards that say they can be your commander) of exactly those color
 most played. Theme words are matched as whole words, ignoring case, in a card's type line and rules text; a word ending in "s" also
 matches without it ("tokens" finds "token"). The commander's creature types are added to your words.
 
-You can also open a decklist file instead.
+You can also load a decklist file instead (**Load a decklist**), or, run locally, open one by its path.
 
 ## The board
 
@@ -49,6 +52,33 @@ line. Every deck tool reads it (`analyze`, `composition`, `manabase`, `brackets`
 **Test it in the engine** runs in the background on the deck so far: the role counts and the Bracket floor at any size; the mana base
 report and a goldfish pace (eight games) once the deck has 90 cards, since they mean nothing for a deck far short of 100. It says how
 many cards the engine couldn't play, as its numbers are a floor.
+
+## On the web
+
+<https://jeisenback.github.io/infernal-machine/> is the same page running the same Python, in your browser: Pyodide runs this engine
+there, so search, suggestions, the playable marks and the engine check are the local version's, not a copy. The first visit downloads
+the Python runtime (about 10 MB) and the card data (about 3 MB), and takes a few seconds to start; the browser keeps them after that.
+The engine check runs on your device, so it is slower on a phone. Phones are best effort: the card data takes about 110 MB of memory
+while it loads.
+
+- **Your decks stay in that browser** (its local storage), saved after every change, listed under **Your decks** on the start page.
+  Nothing is sent anywhere. Another browser or device has its own list; **Download** gives the deck as a `.txt` decklist to keep or
+  load elsewhere. Clearing the browser's site data deletes them.
+- After a reload the page reopens the deck you had open. Undo starts empty then: only the decklist is stored, not its history.
+- Two tabs on the same deck each save over the other: the last change wins.
+- If the browser can't save (its storage is full), the board says so and the change still shows; use **Download**.
+- A saved deck that no longer opens (a card has left the Commander pool since) says why, and stays in the list.
+
+The site is rebuilt by the `pages` workflow (`.github/workflows/pages.yml`) whenever the engine changes on `main`, so "playable"
+follows the engine, and weekly for new cards. `tools/build_site.py` writes it: the page, the worker that runs Pyodide
+(`infernal_machine/deckbuilder_worker.js`), the engine's Python source, and every card's roles and playability worked out in advance
+(`cards.json`). The workflow deploys only if `tools/site_smoke.js` passes on the built site in Chromium. To try a build locally:
+
+```
+python tools/build_site.py --out site && python -m http.server -d site 8800     # then open http://localhost:8800/
+```
+
+The repository's Pages setting must be on once, with "GitHub Actions" as its source (Settings, Pages).
 
 ## In a container
 

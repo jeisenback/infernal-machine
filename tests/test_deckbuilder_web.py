@@ -39,6 +39,13 @@ MUTATIONS = [
 
 
 class ServerTests(unittest.TestCase):
+    def setUp(self):  # a deck started with no file named is saved under decks/ here, never in the checkout (as under a mutation)
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        here = os.getcwd()
+        os.chdir(directory.name)
+        self.addCleanup(os.chdir, here)
+
     def serve(self, load=lambda: INDEX, path=None):
         self.session = Session(load, path)
         self.httpd = BuilderServer(self.session, port=0)

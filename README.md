@@ -39,7 +39,7 @@ better), and every report says when a deck holds cards it cannot play.
 
 | Page | What is in it |
 |---|---|
-| [Build a deck](docs/deck-builder.md) | A page for building a Commander deck card by card, with role counts and suggestions |
+| [Build a deck](docs/deck-builder.md) | A page for building a Commander deck card by card, with role counts and suggestions; [on the web](https://jeisenback.github.io/infernal-machine/) or run locally |
 | [Tune a deck](docs/tune-a-deck.md) | A guided tour: check a deck, tune it, play it, compare a change |
 | [Simulation and tuning tools](docs/simulation.md) | Reference for `analyze`, the Bracket check, the mana base, the goldfish, tuning, card impact, matchups and comparing builds |
 | [Bots](docs/bots.md) | The computer player and its judgments |
