@@ -1,0 +1,9 @@
+# Only infernal_machine/ goes into the image; keep the build context small (the card caches are hundreds of megabytes).
+.git
+.cache
+.superpowers
+.heartbeat
+decks
+deckbuilder-data
+**/__pycache__
+**/*.pyc

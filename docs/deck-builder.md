@@ -49,3 +49,20 @@ line. Every deck tool reads it (`analyze`, `composition`, `manabase`, `brackets`
 **Test it in the engine** runs in the background on the deck so far: the role counts and the Bracket floor at any size; the mana base
 report and a goldfish pace (eight games) once the deck has 90 cards, since they mean nothing for a deck far short of 100. It says how
 many cards the engine couldn't play, as its numbers are a floor.
+
+## In a container
+
+The repository's `Dockerfile` runs the builder with nothing installed but Docker:
+
+```
+docker build -t infernal-deckbuilder .
+mkdir -p deckbuilder-data
+docker run --rm -p 8766:8766 --user "$(id -u):$(id -g)" -v "$PWD/deckbuilder-data:/data" infernal-deckbuilder
+```
+
+Then open `http://localhost:8766/`. The mounted folder (`deckbuilder-data`; make it first, or Docker on Linux creates it owned by root and the builder can't write there) keeps the card pool and your decks in
+`decks/`, so the first run's download happens once and the decks stay on your machine after the container stops. `--user` makes the
+files yours on Linux (Docker Desktop on macOS and Windows does that by itself, and the flag does no harm there). Anything after the
+image name goes to the builder: a deck to open, as its path inside the folder (`infernal-deckbuilder "decks/Krenko, Mob Boss.txt"`),
+or `--refresh` to download the card pool again. The `--host 0.0.0.0` the image passes is what lets your browser reach the page from
+outside the container; run directly, the builder serves only your own machine.

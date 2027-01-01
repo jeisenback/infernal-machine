@@ -318,6 +318,9 @@ def save(build: Build, path: Path) -> None:
     try:
         with os.fdopen(handle, "w", encoding="utf-8") as f:
             f.write(to_decklist(build))
+        umask = os.umask(0)
+        os.umask(umask)
+        os.chmod(temporary, 0o666 & ~umask)  # mkstemp makes it owner-only; a decklist is an ordinary file
         os.replace(temporary, path)
     except OSError:
         os.unlink(temporary)
@@ -380,6 +383,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--pool", default=".cache/commander_pool.json", help="the cached Commander card pool (Scryfall JSON)")
     parser.add_argument("--refresh", action="store_true", help="download the card pool again (it is otherwise used whatever its age)")
     parser.add_argument("--port", type=int, default=8766, help="the local port the page is served on")
+    parser.add_argument("--host", default="127.0.0.1",
+                        help="the address the page is served on (0.0.0.0 inside a container, so the host's browser can reach it)")
     parser.add_argument("--workers", type=int, default=os.cpu_count() or 1, help="processes that read the cards at the start")
     parser.add_argument("--no-browser", action="store_true", help="don't open the page in your browser")
     args = parser.parse_args(argv)
@@ -392,13 +397,14 @@ def main(argv: list[str] | None = None) -> int:
 
     session = Session(load, path)
     try:
-        server = BuilderServer(session, port=args.port)
+        server = BuilderServer(session, host=args.host, port=args.port)
     except OSError as err:
         print(f"Couldn't serve the page on port {args.port}: {err}", file=sys.stderr)
         return 1
-    print(f"The deck builder is at {server.url} (Ctrl-C to quit)")
+    url = f"http://localhost:{args.port}/" if args.host == "0.0.0.0" else server.url  # every address: name one a browser opens
+    print(f"The deck builder is at {url} (Ctrl-C to quit)")
     if not args.no_browser:
-        webbrowser.open(server.url)
+        webbrowser.open(url)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
