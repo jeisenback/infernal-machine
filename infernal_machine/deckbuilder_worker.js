@@ -4,7 +4,7 @@
 //
 // Protocol: the page posts {id, method, path, query, body}; this answers {id, status, body}. While starting, it posts {stage: text},
 // then {ready: true} or {fatal: message}. Requests that arrive before it is ready wait, and are answered in order.
-importScripts("https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.js");
+import { loadPyodide } from "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs";  // a module worker: the page starts it with {type: "module"}
 
 let call = null;
 

@@ -321,6 +321,8 @@ async function openText(text, fromFile) {
 
 function showStart() {
   show("start");
+  $("title").textContent = "Deck builder";
+  $("subtitle").textContent = "";
   $("open-path-box").hidden = IN_BROWSER;
   $("saved-box").hidden = !IN_BROWSER;
   if (!IN_BROWSER) return;
@@ -380,7 +382,7 @@ function fatal(message) {
 
 async function bootInBrowser() {
   $("loading-text").textContent = "Starting...";
-  worker = new Worker("deckbuilder_worker.js");
+  worker = new Worker("deckbuilder_worker.js", {type: "module"});
   worker.onerror = (event) => fatal(`The builder stopped: ${event.message || "unknown error"}`);
   worker.onmessage = async (event) => {
     const m = event.data;
