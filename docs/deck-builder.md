@@ -1,0 +1,51 @@
+# Build a Commander deck
+
+A page in your browser for building a Commander deck from scratch, card by card, for a real table. It never builds the deck for you:
+it shows candidates and keeps count while you pick. Every Commander-legal card is offered, whether or not this engine can play it.
+
+```
+python -m infernal_machine.deckbuilder                 # start a new deck
+python -m infernal_machine.deckbuilder my_deck.txt     # open a deck and save to that file
+```
+
+The page opens at `http://127.0.0.1:8766/` (`--port` changes it, `--no-browser` leaves the browser alone).
+
+The cards come from the Commander pool the coverage tools cache, `.cache/commander_pool.json` (`--pool` names another file). If it is
+missing, the first run downloads it from Scryfall, which takes a few minutes and is the only time the builder uses the network. It is
+then used whatever its age; `--refresh` downloads it again. Reading the roles and playability of every card takes about half a minute
+at the start (`--workers` sets how many processes share it).
+
+## Starting
+
+Give a commander's exact name, or leave it empty, choose colors and theme words, and press **Find commanders** for the legendary
+creatures (and cards that say they can be your commander) of exactly those colors, those that fit the theme words first, then the
+most played. Theme words are matched as whole words, ignoring case, in a card's type line and rules text; a word ending in "s" also
+matches without it ("tokens" finds "token"). The commander's creature types are added to your words.
+
+You can also open a decklist file instead.
+
+## The board
+
+The deck so far, in groups: ramp, card advantage, targeted disruption, mass disruption, theme, lands and other. Each role is counted
+against The Command Zone's template (38 lands, 10 ramp, 12 card advantage, 12 targeted disruption, 6 mass disruption); the roles are
+the ones [`composition`](simulation.md) reads from the engine's understanding of each card, so a card the engine can't read yet has no
+role. A card in two roles is listed in both and counted once in the deck. Click a card to remove it; **Undo** puts back the last one
+removed.
+
+The header counts the cards and how many of them the engine can play ("13 of 13 playable by the engine"). A card it can't play yet is
+tagged "engine can't play yet": it is still a card for your table, but the engine check reads it as doing nothing.
+
+The side panel searches every card you may add (in the commander's color identity, one copy unless the card allows more, and none once the deck has 100 cards), by name or
+rules text, with filters for a role, "fits theme" and a mana value cap. With nothing typed it suggests cards for the spell role furthest
+under its target (the smallest share of its target; ramp, card advantage, targeted disruption, mass disruption break a tie), and for the
+theme once all four are at target. Suggestions never include lands: **Fill lands** in the lands group lists the nonbasic lands that make
+your colors, most played first, and adds basics split by your colors' share of the mana symbols in the deck.
+
+Every change is saved to the decklist file (`decks/<commander>.txt` unless you named one), with your theme words in a comment on the first
+line. Every deck tool reads it (`analyze`, `composition`, `manabase`, `brackets`), and Moxfield and Archidekt import it.
+
+## The engine check
+
+**Test it in the engine** runs in the background on the deck so far: the role counts and the Bracket floor at any size; the mana base
+report and a goldfish pace (eight games) once the deck has 90 cards, since they mean nothing for a deck far short of 100. It says how
+many cards the engine couldn't play, as its numbers are a floor.

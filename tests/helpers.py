@@ -613,3 +613,28 @@ def combat_damage(game, attacker, defender, blockers=()):
     game.combat.deal_damage(first_strike_step=False)
     game._check_state()
     run_stack(game)
+
+
+# The deck builder's card pool: real Oracle texts (tests/real.py) as Scryfall-shaped cards, with the color identity and EDHREC rank
+# Scryfall gave them (the fixture keeps neither).
+DECKBUILDER_CARDS = {  # name -> (color identity, EDHREC rank)
+    "Krenko, Mob Boss": ("R", 1103), "Daretti, Scrap Savant": ("R", 2128), "Sol Ring": ("", 1), "Arcane Signet": ("", 3),
+    "Command Tower": ("", 2), "Mountain": ("R", None), "Wastes": ("", None), "Goblin Chieftain": ("R", 2615),
+    "Skirk Prospector": ("R", 1372), "Raging Goblinoids": ("R", 15259), "Faithless Looting": ("R", 101), "Lightning Bolt": ("R", 161),
+    "Blasphemous Act": ("R", 21), "Forked Lightning": ("R", 27521), "Divination": ("U", 6398), "Relentless Rats": ("B", 11540),
+    "Wrath of God": ("W", 702), "Rampant Growth": ("G", 29),
+}
+
+
+def deckbuilder_raw(name, legality="legal", **more):
+    """`REAL[name]` as the Scryfall JSON the deck builder reads, legal (or `legality`) in Commander."""
+    card = REAL[name]
+    identity, rank = DECKBUILDER_CARDS[name]
+    data = {"name": card.name, "mana_cost": card.mana_cost, "cmc": card.cmc, "type_line": card.type_line, "oracle_text": card.oracle_text,
+            "colors": list(card.colors), "color_identity": list(identity), "produced_mana": list(card.produced_mana),
+            "power": card.power, "toughness": card.toughness, "edhrec_rank": rank, "legalities": {"commander": legality}}
+    return {**data, **more}
+
+
+def deckbuilder_pool():
+    return [deckbuilder_raw(name) for name in DECKBUILDER_CARDS]
