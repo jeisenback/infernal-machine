@@ -1,7 +1,8 @@
 # The deck builder (docs/deck-builder.md) in a container:
 #
 #   docker build -t infernal-deckbuilder .
-#   docker run --rm -p 8766:8766 -v "$PWD/deckbuilder-data:/data" infernal-deckbuilder
+#   mkdir -p deckbuilder-data
+#   docker run --rm -p 8766:8766 --user "$(id -u):$(id -g)" -v "$PWD/deckbuilder-data:/data" infernal-deckbuilder
 #
 # then open http://localhost:8766/. The mounted folder keeps the Commander card pool (downloaded from Scryfall on the first run,
 # a few minutes) and your decklists (in decks/), so both outlive the container. Arguments after the image name go to the builder:

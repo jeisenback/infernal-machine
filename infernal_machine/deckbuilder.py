@@ -401,7 +401,7 @@ def main(argv: list[str] | None = None) -> int:
     except OSError as err:
         print(f"Couldn't serve the page on port {args.port}: {err}", file=sys.stderr)
         return 1
-    url = f"http://localhost:{args.port}/" if args.host in ("0.0.0.0", "::") else server.url  # every address: name one a browser opens
+    url = f"http://localhost:{args.port}/" if args.host == "0.0.0.0" else server.url  # every address: name one a browser opens
     print(f"The deck builder is at {url} (Ctrl-C to quit)")
     if not args.no_browser:
         webbrowser.open(url)

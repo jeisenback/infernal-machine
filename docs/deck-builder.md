@@ -56,10 +56,11 @@ The repository's `Dockerfile` runs the builder with nothing installed but Docker
 
 ```
 docker build -t infernal-deckbuilder .
+mkdir -p deckbuilder-data
 docker run --rm -p 8766:8766 --user "$(id -u):$(id -g)" -v "$PWD/deckbuilder-data:/data" infernal-deckbuilder
 ```
 
-Then open `http://localhost:8766/`. The mounted folder (`deckbuilder-data`, created if missing) keeps the card pool and your decks in
+Then open `http://localhost:8766/`. The mounted folder (`deckbuilder-data`; make it first, or Docker on Linux creates it owned by root and the builder can't write there) keeps the card pool and your decks in
 `decks/`, so the first run's download happens once and the decks stay on your machine after the container stops. `--user` makes the
 files yours on Linux (Docker Desktop on macOS and Windows does that by itself, and the flag does no harm there). Anything after the
 image name goes to the builder: a deck to open, as its path inside the folder (`infernal-deckbuilder "decks/Krenko, Mob Boss.txt"`),
